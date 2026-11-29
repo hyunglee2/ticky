@@ -1,5 +1,5 @@
 // Is the stock's home market open right now? KRX 09:00–15:30 KST, US 09:30–16:00 ET, weekdays.
-// US market holidays (NYSE full closes) are handled; Korean holidays not yet.
+// US market holidays (NYSE full closes) and weekends are handled; Korean holidays not yet.
 import { isKrx } from "./types";
 
 function localParts(now: Date, timeZone: string) {
@@ -43,6 +43,25 @@ export function usHoliday(now = new Date()): string | null {
   const { date } = localParts(new Date(now.getTime() + 4 * 3600_000), "America/New_York");
   const year = Number(date.slice(0, 4));
   return nyseHolidays(year).get(date) ?? null;
+}
+
+/** closedDay's name for a weekend */
+export const WEEKEND = "주말";
+
+/**
+ * A whole day the stock's market doesn't trade, by name (null on a trading day): a US market
+ * holiday, or a weekend. US days run like usHoliday (New York 20:00 the evening before to 20:00),
+ * so a US weekend is Saturday 10:00 to Monday 10:00 in Korea. Korean holidays aren't known yet.
+ */
+export function closedDay(symbol: string, now = new Date()): string | null {
+  if (isKrx(symbol)) {
+    const { weekday } = localParts(now, "Asia/Seoul");
+    return weekday === "Sat" || weekday === "Sun" ? WEEKEND : null;
+  }
+  const holiday = usHoliday(now);
+  if (holiday) return holiday;
+  const { weekday } = localParts(new Date(now.getTime() + 4 * 3600_000), "America/New_York");
+  return weekday === "Sat" || weekday === "Sun" ? WEEKEND : null;
 }
 
 const cache = new Map<number, Map<string, string>>();

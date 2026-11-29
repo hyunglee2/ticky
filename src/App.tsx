@@ -7,9 +7,9 @@ import { Onboarding } from "./components/Onboarding";
 import { StatePreview } from "./components/StatePreview";
 import { TickerStack } from "./components/TickerStack";
 import { createHybridFeed } from "./market/hybridFeed";
-import { isMarketOpen, isUsDayMarket, usHoliday } from "./market/hours";
+import { closedDay, isMarketOpen, isUsDayMarket, WEEKEND } from "./market/hours";
 import { isKrx, type FeedStatus, type Quote } from "./market/types";
-import { GUIDE_LINES, HOLIDAY_LINES, holidayLine, NIGHT_LINES, nightReport, moodTone, ALARM_LINES, bandMood, moodLines, pickFrom, pickLine, type AlarmReason, type MoodKey } from "./ticky/moods";
+import { GUIDE_LINES, HOLIDAY_LINES, holidayLine, WEEKEND_LINES, NIGHT_LINES, nightReport, moodTone, ALARM_LINES, bandMood, moodLines, pickFrom, pickLine, type AlarmReason, type MoodKey } from "./ticky/moods";
 import { detectTrend, TREND_LINES, type Trend } from "./ticky/trend";
 import { nearestScale, useDockHeight, useTextScale, useTickyScale } from "./scale";
 import { useRoaming } from "./roam";
@@ -68,7 +68,7 @@ interface PetState {
   jumpAlarmAt: number; // when the last 급변 alarm fired
   /** US stock while New York sleeps (daytime in Korea) with no 주간거래 prices: last night's price */
   night: boolean;
-  /** US market holiday (its name): the price is the last session's; it says so and rests */
+  /** a day its market is shut (a US market holiday's name, or 주말): the price is the last session's; it says so and rests */
   holiday: string | null;
 }
 
@@ -233,8 +233,8 @@ export default function App() {
       // a US stock in Korean daytime (New York 20:00–04:00) without 주간거래 prices from KIS:
       // the price is last night's, so nothing can suddenly move; it reports last night and rests
       const night = q.source === "live" && !isKrx(symbol) && isUsDayMarket(new Date(now)) && q.session !== "day";
-      // a US market holiday: no trading all day (day market, pre-market, regular, after-hours)
-      const holiday = isKrx(symbol) ? null : usHoliday(new Date(now));
+      // a day off: a US market holiday or a weekend, no trading all day
+      const holiday = closedDay(symbol, new Date(now));
       // either way nothing can suddenly move: no 깜짝, 비상 or chart-flow lines
       const resting = night || !!holiday;
 
@@ -269,6 +269,8 @@ export default function App() {
         now < alarmUntil ? "alarm"
         : followHours && closed ? "sleep"
         : now < shockUntil ? "shock"
+        // a day off: last session's colour, but taking it easy (no rockets or meltdowns)
+        : holiday ? (moodTone(band, q.changePct) === "up" ? "good" : moodTone(band, q.changePct) === "down" ? "sulky" : "calm")
         : band;
       const alarmReason = fired ?? (mood === "alarm" ? old?.alarmReason : undefined);
 
@@ -281,7 +283,7 @@ export default function App() {
       let line: string;
       if (fired) line = ALARM_LINES[fired][0];
       // a holiday: says so once
-      else if (holiday && mood !== "sleep") line = old?.holiday === holiday && old.mood === mood ? old.line : holidayLine(pickFrom(HOLIDAY_LINES.report), holiday);
+      else if (holiday && mood !== "sleep") line = old?.holiday === holiday && old.mood === mood ? old.line : holidayLine(pickFrom((holiday === WEEKEND ? WEEKEND_LINES : HOLIDAY_LINES).report), holiday);
       // New York just went to sleep (or the app just started in Korean daytime): last night's report
       else if (night && mood !== "sleep") line = old?.night && old.mood === mood ? old.line : nightReport(moodTone(band, q.changePct), q.changePct);
       else if (!old || old.mood !== mood || old.night || old.holiday) line = pickLine(mood, old?.line);
@@ -433,7 +435,9 @@ export default function App() {
                   mood={p.mood}
                   line={p.line}
                   pool={p.mood === "alarm" && p.alarmReason ? [ALARM_LINES[p.alarmReason][1]]
-                    : p.holiday && p.mood !== "sleep" ? HOLIDAY_LINES.rest.map((l) => holidayLine(l, p.holiday!))
+                    : p.holiday && p.mood !== "sleep" ? (p.holiday === WEEKEND
+                      ? [...WEEKEND_LINES.rest, ...WEEKEND_LINES.ahead[moodTone(p.band, quotes[item.symbol]?.changePct ?? 0)]]
+                      : HOLIDAY_LINES.rest.map((l) => holidayLine(l, p.holiday!)))
                     : p.night && p.mood !== "sleep" ? NIGHT_LINES.rest[moodTone(p.band, quotes[item.symbol]?.changePct ?? 0)]
                     : moodLines(p.mood)}
                   night={p.night || !!p.holiday}

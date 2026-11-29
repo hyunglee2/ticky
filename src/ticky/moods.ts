@@ -174,6 +174,18 @@ export const HOLIDAY_LINES = {
   rest: ["오늘은 미장 휴장", "휴장이라 푹 쉬는 중", "다음 장에서 보자", "쉬는 날엔 쉬어야지", "{h} 잘 보내"],
 };
 
+/** the weekend: the markets are shut, so the Tickies take it easy */
+export const WEEKEND_LINES = {
+  report: ["주말이다! 장 쉬는 날", "주말엔 나도 쉰다", "월요일에 보자~"],
+  rest: ["주말엔 쉬어야지", "월요일에 보자", "주말 잘 보내", "장 없는 날 최고", "푹 쉬는 중", "주말이라 한가해"],
+  // next week, by how the last session went: mixed into the rest lines
+  ahead: {
+    up:   ["담주도 이 텐션 그대로", "월요일에도 가보자고", "이 기세 담주까지 들고 감", "다음 주 나 좀 기대해도 됨", "불씨 꺼지지 않게 쉬는 중"],
+    down: ["담주엔 좀 다르겠지", "월요일의 나는 다를걸", "이번 주는 없던 걸로", "담주엔 빨간 맛 보여줌", "월요일 리벤지 간다", "주말 동안 멘탈 회복 중"],
+    flat: ["담주엔 뭐라도 하겠지", "다음 주엔 좀 움직여 볼까", "월요일엔 깨어나 볼게", "조용히 각 재는 중"],
+  } as Record<Tone, string[]>,
+};
+
 /** a holiday line with its name filled in */
 export const holidayLine = (line: string, name: string) => line.replace("{h}", name);
 
