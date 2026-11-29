@@ -130,7 +130,12 @@ html, body, #root {
 .bubble {
   position: relative;
   min-height: 1.7em;
-  padding: 0.08em 0.6em 0.25em;
+  /* the text sits in the middle of the bubble, however tall min-height makes it. Gaegu draws
+     its letters high in the line, so a little more room above than below evens them out */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.34em 0.6em 0;
   background: #fff;
   transform-origin: 50% 120%;
   animation: pop 0.32s cubic-bezier(0.2, 1.6, 0.4, 1) both;
@@ -1029,7 +1034,7 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
   pointer-events: none;
   z-index: 2;
 }
-.bubble.tease-bubble { font-size: 26px; padding: 0.1em 0.65em 0.28em; border-width: 2.5px; }
+.bubble.tease-bubble { font-size: 26px; padding: 0.37em 0.65em 0.02em; border-width: 2.5px; }
 .tease-name {
   margin-top: 6px;
   padding: 3px 12px;
@@ -1275,3 +1280,314 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 .dress-reset { background: #f1eee9; color: #666; }
 .dress-reset:disabled { opacity: 0.4; cursor: default; }
 .dress-done { background: var(--ink); color: #fff; }
+
+/* ---- 인형뽑기 (ClawGame.tsx; roam.ts sets --cx / --tip / --close every frame) ---- */
+.claw-game {
+  --cx: 50vw; --tip: 202px; --close: 0; --top: 124px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 420px; /* roam.ts sizes it: the claw hangs a short drop above the Tickies */
+  z-index: 50;
+  user-select: none;
+  touch-action: none;
+}
+/* above the rail (claw.ts TOP = --top): the Claw Machine sign in the middle, a message display
+   on the left, the 미션 / count and 그만하기 on the right; no band behind them */
+.claw-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--top);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 16px;
+  padding: 0 20px 12px;
+  pointer-events: none;
+}
+.claw-top > * { pointer-events: auto; cursor: default; }
+/* the sign stands on the rail */
+.claw-sign { display: block; height: calc(var(--top) - 2px); width: auto; margin-bottom: -12px; overflow: visible; }
+.claw-sign-stars polygon { transform-box: fill-box; transform-origin: center; animation: sign-twinkle 1.8s ease-in-out infinite; }
+.claw-sign-stars polygon:nth-child(even) { animation-delay: 0.9s; }
+@keyframes sign-twinkle { 50% { scale: 1.12; rotate: 8deg; } }
+@media (prefers-reduced-motion: reduce) { .claw-sign-stars polygon { animation: none; } }
+/* little dark displays, like the ones on a real machine */
+.claw-led {
+  padding: 5px 12px;
+  font: 600 calc(12.5px * var(--t, 1)) var(--ui-font);
+  color: #ffe066;
+  background: #2b2731;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.claw-msg { justify-self: start; min-width: 0; max-width: 100%; }
+.claw-side { justify-self: end; display: flex; align-items: center; gap: 10px; }
+.claw-wins b { color: #ff8fab; }
+.claw-side button {
+  padding: 5px 14px;
+  font: 700 calc(12.5px * var(--t, 1)) var(--ui-font);
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  box-shadow: 0 2px 0 var(--ink);
+  cursor: pointer;
+}
+.claw-side button:active { translate: 0 2px; box-shadow: none; }
+.claw-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--top);
+  height: 12px;
+  background: #3a3f4a;
+  border: 2px solid var(--ink);
+  border-left: 0;
+  border-right: 0;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+}
+.claw-rig { position: absolute; top: 0; left: var(--cx); width: 0; height: 0; }
+.claw-carriage {
+  position: absolute;
+  top: calc(var(--top) - 5px);
+  left: -20px;
+  width: 40px;
+  height: 22px;
+  background: #e5383b;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+}
+.claw-cable {
+  position: absolute;
+  top: calc(var(--top) + 15px);
+  left: -1.5px;
+  width: 3px;
+  height: max(0px, calc(var(--tip) - var(--top) - 15px - 40px));
+  background: var(--ink);
+}
+.claw-head { position: absolute; left: -30px; top: calc(var(--tip) - 44px); width: 60px; height: 44px; overflow: visible; }
+.claw-hub { fill: #c9ccd2; stroke: var(--ink); stroke-width: 2.4; }
+.prong path { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.prong-l { transform-origin: 26px 10px; transform: rotate(calc(24deg - var(--close) * 30deg)); }
+.prong-r { transform-origin: 34px 10px; transform: rotate(calc(-24deg + var(--close) * 30deg)); }
+/* the 출구 in the bottom-left corner: a glass prize box the catch drops into, with a light-up
+   sign on top, a shine on the glass and a striped front panel */
+.claw-chute {
+  position: absolute;
+  left: 16px;
+  bottom: 0;
+  width: 130px;
+  height: calc(124px * var(--s, 1));
+  background: linear-gradient(180deg, rgba(186, 226, 255, 0.32), rgba(255, 255, 255, 0.2));
+  border: 4px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  box-shadow: inset 0 0 0 3px #ff8fab;
+  pointer-events: none;
+}
+/* the corner posts stick up a little above the glass */
+.claw-chute::before, .claw-chute::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 8px;
+  height: 14px;
+  background: #ff8fab;
+  border: 3px solid var(--ink);
+  border-radius: 4px 4px 0 0;
+}
+.claw-chute::before { left: -6px; }
+.claw-chute::after { right: -6px; }
+.chute-sign {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 14px 4px;
+  background: #ffd43b;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.chute-sign b {
+  font: 800 calc(15px * var(--t, 1)) var(--ui-font);
+  color: #e5383b;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+.chute-bulbs { display: flex; gap: 5px; }
+.chute-bulbs i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  animation: bulb 0.9s steps(1) infinite;
+}
+.chute-bulbs i:nth-child(odd) { animation-delay: 0.45s; }
+@keyframes bulb { 0% { background: #fff; } 50% { background: #ff6b9a; } }
+/* a slanted highlight on the glass */
+.chute-shine {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  width: 9px;
+  height: 46%;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 9px;
+  transform: skewX(-14deg);
+}
+.chute-star {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #ffd43b;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+.chute-star.s1 { top: -18px; left: -22px; }
+.chute-star.s2 { top: 6px; right: -24px; width: 10px; height: 10px; animation-delay: 0.8s; }
+@keyframes twinkle { 0%, 100% { scale: 0.7; opacity: 0.6; } 50% { scale: 1.15; opacity: 1; } }
+/* the lower front: candy stripes in front of the prize's feet */
+.chute-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(-45deg, #e5383b 0 8px, #fff 8px 16px);
+  border-top: 3px solid var(--ink);
+  border-radius: 0 0 10px 10px;
+}
+.chute-front span {
+  padding: 0 6px;
+  font: 800 calc(10px * var(--t, 1)) var(--ui-font);
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) { .chute-bulbs i, .chute-star { animation: none; } }
+
+/* 인형뽑기 미션: progress on the machine's top, red and blinking in the last 5 seconds */
+.claw-mission b { color: #8ce99a; }
+.claw-mission.hurry { color: #ff8787; animation: hurry 0.5s steps(2) infinite; }
+.claw-mission.hurry b { color: #ff8787; }
+@keyframes hurry { 50% { background: #5c1f27; } }
+
+/* 미션 성공: an old flash-game results screen over the board */
+.mission-clear {
+  position: absolute;
+  inset: calc(var(--top) + 12px) 0 0 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(31, 31, 31, 0.35);
+  cursor: default;
+  animation: mc-fade 0.25s ease-out both;
+}
+@keyframes mc-fade { from { opacity: 0; } }
+/* a sunburst turning slowly behind the card */
+.mc-rays {
+  position: absolute;
+  width: 1400px;
+  height: 1400px;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(rgba(255, 228, 102, 0.55) 0 10deg, rgba(255, 255, 255, 0) 10deg 20deg);
+  mask-image: radial-gradient(circle, #000 0 22%, transparent 62%);
+  animation: mc-spin 9s linear infinite;
+}
+@keyframes mc-spin { to { rotate: 360deg; } }
+.mc-confetti { position: absolute; inset: 0; pointer-events: none; }
+.mc-confetti i {
+  position: absolute;
+  top: -16px;
+  width: 9px;
+  height: 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  animation: mc-fall linear infinite;
+}
+@keyframes mc-fall {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: 30px 110vh; rotate: 720deg; }
+}
+.mc-card {
+  position: relative;
+  min-width: 300px;
+  padding: 16px 30px 18px;
+  text-align: center;
+  font-family: var(--ui-font);
+  color: var(--ink);
+  background: #fffaf2;
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 7px 0 var(--ink);
+  animation: mc-pop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes mc-pop { from { scale: 0.2; rotate: -10deg; opacity: 0; } }
+.mc-title { line-height: 1; }
+.mc-title small {
+  display: block;
+  font: 900 calc(15px * var(--t, 1)) var(--ui-font);
+  letter-spacing: 0.4em;
+  color: #f04452;
+}
+.mc-title span { display: inline-flex; rotate: -4deg; }
+/* chunky outlined letters dropping in one by one */
+.mc-title i {
+  font: 900 calc(48px * var(--t, 1)) var(--ui-font);
+  font-style: normal;
+  color: #ffd43b;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--ink);
+  animation: mc-letter 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both;
+}
+@keyframes mc-letter { from { translate: 0 -40px; scale: 1.6; opacity: 0; } }
+.mc-sub { margin: 8px 0 4px; font: 700 calc(13.5px * var(--t, 1)) var(--ui-font); }
+.mc-stars { display: flex; justify-content: center; gap: 8px; margin: 6px 0 10px; }
+.mc-stars i {
+  width: 38px;
+  height: 38px;
+  background: #d9d4cc;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.mc-stars i.on { background: #ffc61a; animation: mc-star 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+@keyframes mc-star { from { scale: 2.4; rotate: -90deg; opacity: 0; } }
+.mc-stats { margin: 0 0 14px; display: grid; gap: 4px; font-size: calc(13px * var(--t, 1)); }
+.mc-stats div { display: flex; align-items: baseline; gap: 6px; }
+.mc-stats dt { color: #777; }
+.mc-stats dd { margin: 0 0 0 auto; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mc-card button {
+  padding: 7px 26px;
+  font: 800 calc(14px * var(--t, 1)) var(--ui-font);
+  color: #fff;
+  background: #f04452;
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  box-shadow: 0 4px 0 var(--ink);
+  cursor: pointer;
+}
+.mc-card button small { font-weight: 600; opacity: 0.8; }
+.mc-card button:active { translate: 0 4px; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mc-rays, .mc-confetti i, .claw-mission.hurry { animation: none; }
+}

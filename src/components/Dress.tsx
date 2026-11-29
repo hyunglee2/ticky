@@ -132,7 +132,7 @@ export function Dress({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
           ))}
         </div>
         <div className="dress-grid" role="tabpanel">
-          {CATALOG.find((g) => g.slot === tab)!.items.map((it) => (
+          {CATALOG.find((g) => g.slot === tab)!.items.filter((it) => !it.prize).map((it) => (
             <button
               key={it.id}
               type="button"

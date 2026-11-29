@@ -14,7 +14,8 @@ export function useClickThroughRegions() {
     let last = "";
     const send = () => {
       // while a Ticky is carried or flying, the whole window catches the mouse so the drag never drops
-      const grabbing = document.querySelector('.pet[data-held="1"], .pet[data-air="1"], .ticker[data-dragging]');
+      // (and while 인형뽑기 is on: the claw follows the mouse anywhere)
+      const grabbing = document.querySelector('.pet[data-held="1"], .pet[data-air="1"], .ticker[data-dragging], .claw-game');
       const rects = grabbing
         ? [[0, 0, window.innerWidth, window.innerHeight]]
         : [...document.querySelectorAll(SELECTOR)].map((el) => {

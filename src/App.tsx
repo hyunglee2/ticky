@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pet } from "./components/Pet";
+import { ClawGame } from "./components/ClawGame";
+import { GIFT_MS } from "./claw";
 import { Toolbar } from "./components/Toolbar";
 import { Onboarding } from "./components/Onboarding";
 import { StatePreview } from "./components/StatePreview";
@@ -85,6 +87,21 @@ export default function App() {
   useEffect(() => save("ticky.layout", layout), [layout]);
   // what's on screen lags the setting while the Tickies walk out (퇴근) or in (출근)
   const [onScreen, setOnScreen] = useState<Layout>(layout);
+  // 인형뽑기 (claw.ts): the claw game over the whole screen, from the corner Ticky's menu
+  const [clawing, setClawing] = useState(false);
+  const stopClaw = useCallback(() => setClawing(false), []);
+  const [gifts, setGifts] = useState<Record<string, true>>({});
+  const giftTimers = useRef<Record<string, number>>({});
+  const giftFor = useCallback((symbol: string) => {
+    setGifts((g) => ({ ...g, [symbol]: true }));
+    window.clearTimeout(giftTimers.current[symbol]); // caught again: another full GIFT_MS
+    giftTimers.current[symbol] = window.setTimeout(() => {
+      delete giftTimers.current[symbol];
+      setGifts((g) => { const { [symbol]: _, ...rest } = g; return rest; });
+    }, GIFT_MS);
+  }, []);
+  useEffect(() => () => Object.values(giftTimers.current).forEach((t) => window.clearTimeout(t)), []);
+  useEffect(() => { if (layout !== "roam") setClawing(false); }, [layout]);
   const [commute, setCommute] = useState<"in" | "out" | null>(null);
   const switchLayout = (next: Layout) => {
     if (next === layout) return;
@@ -176,7 +193,9 @@ export default function App() {
   const shownKey = watch.shown.map((e) => e.symbol).join(",");
   const shown = useMemo(() => watch.shown, [shownKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // what each Ticky wears (꾸미기) changes without the list changing, so it's read fresh, not from `shown`
-  const outfits = Object.fromEntries(watch.entries.map((e) => [e.symbol, e.outfit]));
+  // a Ticky caught in 인형뽑기 wears the 선물 상자 옷 for GIFT_MS, then its own clothes again
+  // (only on screen: the saved outfit is never touched)
+  const outfits = Object.fromEntries(watch.entries.map((e) => [e.symbol, gifts[e.symbol] ? { ...e.outfit, body: "gift" as const, head: undefined } : e.outfit]));
   useEffect(() => {
     return feed.subscribe(shown, (q) => setQuotes((prev) => ({ ...prev, [q.symbol]: q })), setStatus);
   }, [feed, shown]);
@@ -375,7 +394,8 @@ export default function App() {
       {!watch.ready && !inTauri() && <Onboarding onPick={watch.start} />}
       {watch.ready && (
         <>
-          <Toolbar layout={layout} onLayout={switchLayout} onSettings={openSettings} onMove={moveHouse} />
+          <Toolbar layout={layout} onLayout={switchLayout} onSettings={openSettings} onMove={moveHouse} onClaw={() => setClawing(true)} />
+          {clawing && onScreen === "roam" && !commute && <ClawGame targets={shownKey} onWin={giftFor} onExit={stopClaw} />}
           {teasing && !inTauri() && (
             <div className="tease-inline">
               <Tease symbol={teasing} bridge={snapshot} onDone={(hits) => teaseDone(teasing, hits)} />

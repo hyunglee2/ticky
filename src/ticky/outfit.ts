@@ -7,18 +7,20 @@ export type HeadItem = "santa" | "antlers" | "beanie" | "crown" | "ribbon" | "bu
 export type FaceItem = "glasses" | "heart" | "star" | "pixel" | "strawberry" | "cake";
 export type NeckItem = "scarf" | "bowtie" | "necktie";
 /** a whole costume over the body; it comes with its own topper, so no head item with it */
-export type BodyItem = "tree" | "goguma";
+export type BodyItem = "tree" | "goguma" | "gift";
 export interface Outfit { head?: HeadItem; face?: FaceItem; neck?: NeckItem; body?: BodyItem }
 export type Slot = keyof Outfit;
 
 const INK = "#1f1f1f";
 
 /** what's in the drawer: spot → items (label, and what the Ticky says putting it on) */
-export const CATALOG: { slot: Slot; label: string; items: { id: string; label: string; line: string }[] }[] = [
+/** prize: never in the drawer (인형뽑기: a caught Ticky wears it for a while) */
+export const CATALOG: { slot: Slot; label: string; items: { id: string; label: string; line: string; prize?: boolean }[] }[] = [
   {
     slot: "body", label: "옷", items: [
       { id: "tree", label: "트리 옷", line: "나 트리야!" },
       { id: "goguma", label: "군고구마 옷", line: "호호 뜨거워" },
+      { id: "gift", label: "선물 상자 옷", line: "선물 왔어요~", prize: true },
     ],
   },
   {
@@ -68,7 +70,7 @@ export function wickLift(o?: Outfit): number {
 
 /** how far above the body top a head item reaches (for placing the speech bubble) */
 export function headReach(o?: Outfit): number {
-  if (o?.body) return o.body === "tree" ? 38 : 26; // the costume's tip (and the tree's star)
+  if (o?.body) return o.body === "tree" ? 38 : o.body === "gift" ? 20 : 26; // the costume's tip (and the tree's star)
   const reach: Record<HeadItem, number> = {
     santa: 34, antlers: 24, beanie: 8, crown: 16, ribbon: 8, bungeo: 18, visor: 2, headset: 8, jonber: 2, earmuffs: 8, cathat: 31,
   };
@@ -206,6 +208,30 @@ export function drawBody(item: BodyItem, t: number, ey: number): string {
         spot(30, t + 22, 3.2) + spot(91, t + 44, 2.6) + spot(36, hem - 12, 2.6) + spot(84, hem - 16, 3.2) +
         `<path d="M60 ${tip}q2 -6 9 -7" fill="none" stroke="#5b2a4c" stroke-width="3" stroke-linecap="round"/>` +
         `<path d="M40 ${tip + 2}q-4 -5 0 -10q4 -5 0 -10M82 ${tip + 4}q-4 -5 0 -10q4 -5 0 -10" fill="none" stroke="#c9c3bb" stroke-width="2.2" stroke-linecap="round"/>`;
+    }
+    case "gift": {
+      // a present: a pink box with a lid, a gold ribbon round it and a big bow on top;
+      // the face looks out of a round window in the front
+      const hem = 124, lid = t - 2;
+      const cy = ey + 6, rx = 23, ry = 20;
+      const hole = `M${60 - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+      const box = `M20 ${lid + 8}H100V${hem - 4}Q100 ${hem + 1} 95 ${hem + 1}H25Q20 ${hem + 1} 20 ${hem - 4}Z`;
+      const gold = "#ffd43b";
+      const band = (y1: number, y2: number) => y2 > y1 + 1 ? `<rect x="54" y="${y1}" width="12" height="${y2 - y1}" fill="${gold}" stroke="${INK}" stroke-width="1.8"/>` : "";
+      const dot = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" opacity=".75"/>`;
+      const loop = `<path d="M0 0C-16 -14 -24 2 -16 8C-11 12 -4 5 0 0Z" fill="${gold}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+      const tail = `<path d="M0 0L-9 13L-4 12L-2 16Z" fill="${gold}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      return `<path d="${box}${hole}" fill="#ff8fab" fill-rule="evenodd" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>` +
+        dot(30, lid + 22) + dot(90, lid + 30) + dot(30, hem - 14) + dot(88, hem - 10) +
+        // ribbon: down the middle above and below the window, and round the bottom
+        band(lid + 8, cy - ry - 1) + band(cy + ry + 1, hem + 1) +
+        `<rect x="20" y="${hem - 16}" width="80" height="10" fill="${gold}" stroke="${INK}" stroke-width="1.8"/>` +
+        // the lid, a little wider than the box
+        `<rect x="15" y="${lid}" width="90" height="13" rx="3" fill="#ff8fab" stroke="${INK}" stroke-width="2.2"/>` +
+        `<rect x="54" y="${lid}" width="12" height="13" fill="${gold}" stroke="${INK}" stroke-width="1.8"/>` +
+        // the bow
+        `<g transform="translate(60 ${lid + 1})">${tail}<g transform="scale(-1 1)">${tail}</g>${loop}<g transform="scale(-1 1)">${loop}</g>` +
+        `<ellipse rx="5" ry="4.2" fill="${gold}" stroke="${INK}" stroke-width="2"/></g>`;
     }
     case "tree": {
       // a plush tree costume (like one for a stuffed toy); the face peeks out of a round opening

@@ -85,6 +85,8 @@ function reaction(e: TickyEvent, mood: MoodKey, tone: Tone, angry: boolean): { t
       return tone === "up" ? say(R.poke.up, "happy")     // 히히 간지러워
         : tone === "down" ? say(R.poke.down, "sulk")     // 건드리지 마...
         : say(R.poke.flat, "wince");                     // 응? 왜?
+    case "won": return say(R.clawWon, "happy");
+    case "dodge": return say(R.clawDodge, "relief");
     case "leave": return e.talk ? say(R.leave, "relief") : { text: null, face: "relief" };
     case "arrive": return e.talk ? say(R.arrive, "happy") : { text: null, face: "relief" };
     case "meet": {

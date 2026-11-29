@@ -426,6 +426,45 @@ fn mouse_held() -> bool {
     false
 }
 
+/// 인형뽑기 keys, asked of the system: the Tickies' window often doesn't have the keyboard focus
+/// (Windows keeps it with the app the user was in), so the page can't count on key events.
+#[derive(serde::Serialize, Default)]
+struct ClawKeys {
+    left: bool,
+    right: bool,
+    /// Space, Enter or ↓
+    drop: bool,
+    quit: bool,
+}
+
+#[tauri::command]
+fn claw_keys() -> ClawKeys {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+            GetAsyncKeyState, VK_DOWN, VK_ESCAPE, VK_LEFT, VK_RETURN, VK_RIGHT, VK_SPACE,
+        };
+        // SAFETY: reads key states, nothing else
+        let down = |k: u16| unsafe { (GetAsyncKeyState(k as i32) as u16 & 0x8000) != 0 };
+        ClawKeys {
+            left: down(VK_LEFT),
+            right: down(VK_RIGHT),
+            drop: down(VK_SPACE) || down(VK_RETURN) || down(VK_DOWN),
+            quit: down(VK_ESCAPE),
+        }
+    }
+    #[cfg(not(windows))]
+    ClawKeys::default()
+}
+
+/// 인형뽑기 starting: try to take the keyboard focus, so the arrow keys don't also go to the app behind
+#[tauri::command]
+fn claw_focus(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.set_focus();
+    }
+}
+
 /// 티키 종료: from the corner logo's menu (the tray menu has the same)
 #[tauri::command]
 fn quit_app(app: AppHandle) {
@@ -459,6 +498,8 @@ pub fn run() {
             set_monitor,
             await_logo_drop,
             quit_app,
+            claw_keys,
+            claw_focus,
             autostart::get_autostart,
             autostart::set_autostart,
             open_settings,

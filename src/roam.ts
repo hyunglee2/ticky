@@ -11,6 +11,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { MoodKey } from "./ticky/moods";
 import { sectorOf, type Sector } from "./ticky/sectors";
 import { inTauri } from "./clickThrough";
+import { claw, CLAW, chuteEdge, chuteX, PRIZE_STAY, type ClawResult } from "./claw";
 
 /** walking speed in px per second at the normal size */
 const SPEED: Record<MoodKey, number> = {
@@ -20,7 +21,8 @@ const SPEED: Record<MoodKey, number> = {
   alarm: 95, // scurries around sounding the alarm
 };
 
-const NIGHT_PACE = 0.5;    // a US Ticky resting in Korean daytime strolls at this share of its pace
+const NIGHT_PACE = 0.5;
+const CLAW_PACE = 0.6;     // 인형뽑기: walking pace during the game    // a US Ticky resting in Korean daytime strolls at this share of its pace
 const EDGE = 16;          // keep clear of the screen edges (room for the hover card too)
 const UNITS_TO_PX = 88 / 120; // the Ticky's SVG is 120 units wide, drawn 88px wide at normal size
 const TOOLBAR_GAP = 12;   // and of the toolbar in the bottom-right corner
@@ -63,6 +65,8 @@ export type TickyEvent =
   | { kind: "fun" }
   | { kind: "poke" }
   | { kind: "meet"; other: MoodKey; turn: 0 | 1; roll: number; sector?: Sector } // turn: who speaks first; roll: shared, so a set dialogue lines up
+  | { kind: "won" }                    // 인형뽑기: dropped in the 출구 (and wearing the 선물 상자 옷 for a while)
+  | { kind: "dodge" }                  // 인형뽑기: the claw closed on it and missed
   | { kind: "leave"; talk: boolean }   // 퇴근: bows goodbye before walking off
   | { kind: "arrive"; talk: boolean }; // 출근: walked in, bows hello
 
@@ -79,6 +83,7 @@ interface Walker {
   walking: boolean;
   until: number;        // when the current walk / rest ends (performance.now ms)
   dizzyUntil: number;
+  boxUntil?: number;    // 인형뽑기: a prize stays in the 출구 until then
   commute?: { kind: "in" | "out"; phase: "wait" | "poof" | "done"; until: number };
 }
 
@@ -193,6 +198,147 @@ export function useRoaming(moods: Record<string, MoodKey>) {
       tell(el, { kind: "throw", speed: Math.hypot(w.vx, w.vy) });
     };
 
+    // ---- 인형뽑기 (claw.ts): move the claw, take hold, lift, carry to the 출구 ----------------------
+    const clawSay = (r: ClawResult) => window.dispatchEvent(new CustomEvent<ClawResult>("ticky:claw", { detail: r }));
+    /** let the Ticky in the claw go: it falls like a dropped one */
+    const letGo = (p: { el: HTMLElement; w: Walker }) => {
+      p.w.mode = "air";
+      p.w.vx = p.w.vy = 0;
+      delete p.el.dataset.held;
+      p.el.dataset.air = "1";
+      tell(p.el, { kind: "throw", speed: 0 });
+      claw.holding = null;
+    };
+    const startSlip = (now: number) => {
+      if (claw.slipUntil || !claw.holding) return;
+      claw.slipUntil = now + CLAW.SLIP_MS;
+      claw.slipAt = Infinity; // (once)
+      claw.dropAtX = -Infinity;
+    };
+    let clawBelow = 70; // the claw's floor, px above the window's bottom (measured on a standing Ticky)
+    const stepClaw = (now: number, dt: number, placed: { el: HTMLElement; w: Walker; width: number; symbol: string }[]) => {
+      const held = claw.holding ? placed.find((p) => p.symbol === claw.holding) : undefined;
+      if (claw.holding && (!claw.on || !held)) { // game over (or that Ticky's gone): drop it
+        if (held) letGo(held);
+        claw.holding = null;
+      }
+      // dropped in the 출구 and landed: a win
+      if (claw.prize) {
+        const p = placed.find((q) => q.symbol === claw.prize);
+        if (!p) claw.prize = null;
+        else if (p.w.mode === "ground") {
+          p.w.boxUntil = now + PRIZE_STAY; // waits in the 출구 a moment, then walks out
+          clawSay({ type: "won", symbol: claw.prize });
+          claw.prize = null;
+        }
+      }
+      if (!claw.on) return;
+
+      const toward = (target: number) => {
+        const d = target - claw.x, step = CLAW.MOVE * dt;
+        claw.x = Math.abs(d) <= step ? target : claw.x + Math.sign(d) * step;
+        return Math.abs(d) <= step;
+      };
+      const minX = EDGE + 24, maxX = window.innerWidth - EDGE - 24;
+      // the floor: the claw's tip comes down to about the middle of a Ticky's drawing
+      // the floor: the claw's tip comes down to about the middle of a Ticky's drawing.
+      // The board is the machine's top plus the bottom half of the screen (and at least BOARD_DROP of drop); claw heights
+      // are measured from the board's top
+      // Measured on a Ticky standing on the ground: one being thrown or carried is up in the air
+      // (it would lift the whole board off the top of the screen); none standing: the last measure.
+      const standing = placed.find((p) => p.w.mode === "ground" && !p.w.y && Math.abs(p.w.angle) < 1);
+      const art = standing?.el.querySelector(".art")?.getBoundingClientRect();
+      if (art && art.height) clawBelow = window.innerHeight - (art.bottom - art.height * 0.55);
+      const below = clawBelow;
+      const board = Math.round(Math.min(window.screen.availHeight,
+        Math.max(CLAW.REST + CLAW.BOARD_DROP + below, CLAW.TOP + window.screen.availHeight * CLAW.BOARD_SHARE)));
+      const game = document.querySelector<HTMLElement>(".claw-game");
+      if (game && !(Math.abs(parseFloat(game.style.height) - board) <= 1)) game.style.height = `${board}px`;
+      const floor = board - below;
+
+      // slipping out of the grip: the prongs loosen and it slides down them, then falls
+      if (claw.slipUntil) {
+        const t = clamp(1 - (claw.slipUntil - now) / CLAW.SLIP_MS, 0, 1);
+        claw.closed = 1 - 0.3 * t;
+        claw.slide = 18 * t * t;
+        if (t >= 1) {
+          if (held) { letGo(held); clawSay({ type: "slip", symbol: held.symbol }); }
+          claw.slipUntil = 0;
+          claw.slide = 0;
+        }
+      }
+
+      switch (claw.phase) {
+        case "aim":
+          claw.x = clamp(claw.x + claw.move * CLAW.MOVE * dt, minX, maxX);
+          claw.tip += (CLAW.REST - claw.tip) * Math.min(1, dt * 8);
+          if (claw.drop) { claw.drop = false; claw.phase = "drop"; }
+          break;
+        case "drop":
+          claw.tip = Math.min(floor, claw.tip + CLAW.DOWN * dt);
+          if (claw.tip >= floor) { claw.phase = "close"; claw.until = now + CLAW.CLOSE_MS; }
+          break;
+        case "close": {
+          claw.closed = clamp(1 - (claw.until - now) / CLAW.CLOSE_MS, 0, 1);
+          if (now < claw.until) break;
+          claw.closed = 1;
+          // anyone standing right under it? (the claw has to be over the middle of its body)
+          const under = placed
+            .filter((p) => p.w.mode === "ground" && !p.w.commute && Math.abs(p.w.x + p.width / 2 - claw.x) < p.width * CLAW.ZONE)
+            .sort((a, b) => Math.abs(a.w.x + a.width / 2 - claw.x) - Math.abs(b.w.x + b.width / 2 - claw.x))[0];
+          if (under && Math.random() < CLAW.GRIP) {
+            claw.holding = under.symbol;
+            claw.grabTip = claw.tip;
+            claw.slipAt = Math.random() < CLAW.SLIP ? rand(30, Math.max(40, (floor - CLAW.REST) * 0.8)) : Infinity;
+            under.w.mode = "held";
+            under.w.walking = false;
+            under.w.rightAt = 0;
+            delete under.el.dataset.hop;
+            under.el.dataset.held = "1";
+            tell(under.el, { kind: "grab" });
+          } else {
+            clawSay({ type: "miss", symbol: under?.symbol });
+          }
+          claw.phase = "lift";
+          break;
+        }
+        case "lift":
+          claw.tip = Math.max(CLAW.REST, claw.tip - CLAW.UP * dt);
+          if (held && claw.grabTip - claw.tip >= claw.slipAt) startSlip(now); // loses it on the way up
+          if (claw.tip <= CLAW.REST) {
+            if (claw.holding) {
+              // the jolt at the top shakes it loose now and then
+              if (Math.random() < CLAW.JOLT) startSlip(now);
+              claw.phase = "carry";
+              // now and then it falls out somewhere between here and the 출구
+              const far = claw.x - 20 > chuteX() + 60; // (not when it's already by the 출구)
+              claw.dropAtX = far && Math.random() < CLAW.CARRY_SLIP ? rand(chuteX() + 60, claw.x - 20) : -Infinity;
+            }
+            else { claw.phase = "open"; claw.until = now + CLAW.OPEN_MS; }
+          }
+          break;
+        case "carry":
+          if (held && claw.x <= claw.dropAtX) startSlip(now); // falls out on the way over
+          // (an empty claw still goes over to the 출구 and opens, like a real one)
+          if (toward(chuteX())) {
+            if (held) { letGo(held); claw.prize = held.symbol; }
+            claw.phase = "open";
+            claw.until = now + CLAW.OPEN_MS;
+          }
+          break;
+        case "open":
+          claw.closed = clamp((claw.until - now) / CLAW.OPEN_MS, 0, 1);
+          if (now >= claw.until) { claw.closed = 0; claw.phase = "aim"; claw.drop = false; }
+          break;
+      }
+      if (game) {
+        game.style.setProperty("--cx", `${claw.x.toFixed(1)}px`);
+        game.style.setProperty("--tip", `${claw.tip.toFixed(1)}px`);
+        game.style.setProperty("--close", claw.closed.toFixed(3));
+        game.dataset.phase = claw.phase;
+      }
+    };
+
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -282,7 +428,13 @@ export function useRoaming(moods: Record<string, MoodKey>) {
           }
         }
 
-        if (w.mode === "held") {
+        if (w.mode === "held" && claw.holding === symbol) {
+          // in the 인형뽑기 claw: hangs from it, swinging a little as it moves
+          const nx = clamp(claw.x - width / 2, 0, Math.max(0, window.innerWidth - width));
+          w.angle = clamp(w.angle * 0.9 - (nx - w.x) * 0.6, -20, 20);
+          w.x = nx;
+          w.y = Math.max(0, claw.grabTip - claw.tip - claw.slide);
+        } else if (w.mode === "held") {
           w.angle *= 0.9; // swings back to hanging straight when the hand stops
         } else if (w.mode === "air") {
           w.vy -= GRAVITY * dt;
@@ -338,9 +490,22 @@ export function useRoaming(moods: Record<string, MoodKey>) {
           const stay = el.dataset.stay === "1";
           const dizzy = now < w.dizzyUntil;
           // small Tickies walk a bit slower, but not in proportion (or "작게" looks sluggish)
-          const speed = SPEED[moodsRef.current[symbol] ?? "calm"] * Math.sqrt(scale) * (el.dataset.night ? NIGHT_PACE : 1);
-          const held = speed === 0 || stay || dizzy || !!w.rightAt || el.matches(":hover");
-          if (held) {
+          // 인형뽑기: everyone strolls slower, and holds still while the claw comes down (so a good
+          // aim is what counts, not luck with where they wander)
+          const speed = SPEED[moodsRef.current[symbol] ?? "calm"] * Math.sqrt(scale) * (el.dataset.night ? NIGHT_PACE : 1) * (claw.on ? CLAW_PACE : 1);
+          const clawComing = claw.on && (claw.phase === "drop" || claw.phase === "close");
+          // 인형뽑기: the 출구 in the bottom-left is fenced off. One that's in it (a prize, or one that
+          // fell in) waits a moment, then walks out to the right (or, if it can't walk, pops out)
+          const fence = claw.on ? chuteEdge() : EDGE;
+          const inBox = w.x < fence - 1;
+          const held = speed === 0 || stay || dizzy || !!w.rightAt || el.matches(":hover") || clawComing;
+          if (inBox) {
+            const waiting = now < (w.boxUntil ?? 0) || dizzy || !!w.rightAt;
+            if (!waiting && speed === 0) w.x = fence;
+            w.walking = !waiting && speed > 0;
+            w.dir = 1;
+            w.until = now + 800;
+          } else if (held) {
             w.walking = false;
           } else if (now >= w.until) {
             w.walking = !w.walking;
@@ -354,12 +519,14 @@ export function useRoaming(moods: Record<string, MoodKey>) {
             }
           }
           if (w.walking) w.x += w.dir * speed * dt;
-          if (w.x <= EDGE) { w.x = EDGE; w.dir = 1; }
+          if (!inBox && w.x <= fence) { w.x = fence; w.dir = 1; }
           if (w.x >= maxX) { w.x = maxX; w.dir = -1; }
           el.dataset.dizzy = dizzy ? "1" : "0";
         }
         placed.push({ el, w, width, symbol });
       }
+
+      stepClaw(now, dt, placed);
 
       // 출근 / 퇴근 finished for everyone? tell App once
       const commuters = placed.filter((p) => p.w.commute);

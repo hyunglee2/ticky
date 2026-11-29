@@ -11,6 +11,8 @@ interface Props {
   onSettings: () => void;
   /** the logo was dragged to another monitor: move the Tickies there ("" = the primary one) */
   onMove: (monitor: string) => void;
+  /** start 인형뽑기 (only offered while the Tickies are out walking) */
+  onClaw: () => void;
 }
 
 const DRAG_PX = 8; // further than this from where it was pressed: a drag, not a click
@@ -20,7 +22,7 @@ const DRAG_PX = 8; // further than this from where it was pressed: a drag, not a
  * open the settings window, or switch 출근 / 퇴근 straight away.
  * Drag it onto another monitor and the Tickies move house there.
  */
-export function Toolbar({ layout, onLayout, onSettings, onMove }: Props) {
+export function Toolbar({ layout, onLayout, onSettings, onMove, onClaw }: Props) {
   const [menu, setMenu] = useState(false);
   const [moving, setMoving] = useState(false);
   const press = useRef<{ x: number; y: number } | null>(null);
@@ -96,6 +98,9 @@ export function Toolbar({ layout, onLayout, onSettings, onMove }: Props) {
             role="menuitem"
             onClick={() => { setMenu(false); onLayout(layout === "roam" ? "prices" : "roam"); }}
           >{layout === "roam" ? "티키 퇴근 (시세만 보기)" : "티키 출근 (돌아다니기)"}</button>
+          {layout === "roam" && (
+            <button type="button" role="menuitem" onClick={() => { setMenu(false); onClaw(); }}>인형뽑기</button>
+          )}
           {inTauri() && (
             <button type="button" role="menuitem" onClick={() => { setMenu(false); invoke("quit_app").catch(() => {}); }}>티키 종료</button>
           )}
