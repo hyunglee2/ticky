@@ -277,6 +277,23 @@ async fn show_claw_intro(app: AppHandle, count: u32) -> Result<(), String> {
     Ok(())
 }
 
+/// 미션 성공: the same window, showing the results screen (clear: the round's numbers, passed through)
+#[tauri::command]
+async fn show_claw_clear(app: AppHandle, clear: serde_json::Value) -> Result<(), String> {
+    let w = claw_intro_window(&app, 0)?;
+    let main = app.get_webview_window("main").ok_or("no main window")?;
+    let monitor = main.current_monitor().ok().flatten()
+        .or(main.primary_monitor().ok().flatten())
+        .ok_or("no monitor")?;
+    let work = monitor.work_area();
+    let _ = w.set_size(PhysicalSize::new(work.size.width, work.size.height));
+    let _ = w.set_position(PhysicalPosition::new(work.position.x, work.position.y));
+    let _ = w.emit("ticky:claw-clear", clear);
+    let _ = w.show();
+    let _ = w.set_focus();
+    Ok(())
+}
+
 #[tauri::command]
 fn hide_claw_intro(app: AppHandle) {
     if let Some(w) = app.get_webview_window("clawintro") {
@@ -554,6 +571,7 @@ pub fn run() {
             claw_focus,
             prepare_claw_intro,
             show_claw_intro,
+            show_claw_clear,
             hide_claw_intro,
             autostart::get_autostart,
             autostart::set_autostart,

@@ -32,8 +32,8 @@ export const claw = {
 };
 
 export const CLAW = {
-  TOP: 124,        // above the rail: the Claw Machine sign, messages, 그만하기, px — App.css --top
-  REST: 202,       // the tip when it's up, px from the board's top (a short cable below the rail)
+  TOP: 140,        // above the rail: the Claw Machine sign, messages, 그만하기, px — App.css --top
+  REST: 236,       // the tip when it's up, px from the board's top (a short cable below the rail)
   BOARD_SHARE: 0.5, // below the machine's top, the board takes this share of the screen's height
   BOARD_DROP: 110, // … but the claw always has at least this far to go down to a Ticky, px
   MOVE: 460,       // sideways, px/s

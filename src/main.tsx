@@ -12,6 +12,11 @@ import logo from "../design/ticky-logo.svg";
 // 괴롭히기 (?view=tease&s=SYMBOL), a transparent window over the whole screen, or the first-run
 // market picker (?view=welcome), a small transparent window in the middle of the screen
 const params = new URLSearchParams(location.search);
+/** ?clear=23.9,5,8,1 (seconds, Tickies, tries, stars): open straight on the 미션 성공 screen, to look at it */
+const clearParam = (v: string | null) => {
+  const [sec, count, tries, stars] = (v ?? "").split(",").map(Number);
+  return v && count ? { sec, count, tries, stars } : undefined;
+};
 const view = params.get("view");
 if (view === "settings") document.documentElement.classList.add("settings-page");
 if (view === "tease" || view === "dress" || view === "clawintro") document.documentElement.classList.add("tease-page");
@@ -24,7 +29,7 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     {view === "settings" ? <Settings />
       : view === "tease" ? <Tease symbol={params.get("s") ?? ""} />
       : view === "dress" ? <Dress symbol={params.get("s") ?? ""} />
-      : view === "clawintro" ? <ClawIntroWindow count={Number(params.get("s")) || 0} />
+      : view === "clawintro" ? <ClawIntroWindow count={Number(params.get("s")) || 0} clear={clearParam(params.get("clear"))} />
       : view === "welcome" ? <Welcome />
       : view === "drag" ? <img className="drag-logo" src={logo} alt="" draggable={false} />
       : <App />}

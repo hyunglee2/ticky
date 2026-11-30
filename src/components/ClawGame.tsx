@@ -43,90 +43,75 @@ function fanfare() {
   } catch { /* no sound: the screen still shows */ }
 }
 
-/** a little star with soft round points, centred on (x, y) */
-const star = (x: number, y: number, r: number) => {
-  const pts: string[] = [];
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const k = i % 2 ? r * 0.5 : r;
-    pts.push(`${(x + Math.cos(a) * k).toFixed(1)},${(y + Math.sin(a) * k).toFixed(1)}`);
-  }
-  return pts.join(" ");
-};
-
-/** a flower: five petals round a dot */
-const Flower = ({ x, y }: { x: number; y: number }) => (
-  <g transform={`translate(${x} ${y})`}>
-    {[0, 72, 144, 216, 288].map((a) => (
-      <circle key={a} cx={Math.cos((a - 90) * Math.PI / 180) * 5.5} cy={Math.sin((a - 90) * Math.PI / 180) * 5.5} r="4.6" fill="#ffe27a" stroke="#1f1f1f" strokeWidth="1.8" />
-    ))}
-    <circle r="3.4" fill="#ff9f43" stroke="#1f1f1f" strokeWidth="1.6" />
-  </g>
-);
-
 /**
- * one wing (the left one; the right one is the same, flipped), in its own 70×60 box with the
- * sign on its right: one round silhouette — a big top feather rounding off at the tip, and two
- * shorter feathers stepping in below it — with a curl where the top feather ends
+ * CLAW MACHINE in puffy sticker letters (Fredoka): a pale pink halo, a white sticker edge, a deep
+ * pink outline, then the letters in a pink gradient with a halftone dot shade and a gloss on top
  */
-const WING = "M70 8C58 0 34 -2 18 6C4 13 0 28 10 34C3 38 5 48 16 48C11 54 18 61 28 58C40 58 56 56 70 52Z";
-const WING_LINES = "M10 34C24 35 36 32 42 26C46 21 42 15 36 17C32 19 33 24 37 24M16 48C28 48 40 46 50 41";
-const WING_BLUSH = "M20 44C30 44 40 42 48 38M30 55C40 54 52 52 62 49";
-
-/**
- * The Claw Machine sign: an arched marquee with a pink-and-yellow striped frame, a lilac panel
- * with puffy letters, a crown and stars on top and a wing on each side.
- */
-function ClawSign() {
-  const frame = "M84 152Q70 152 70 138V72Q70 54 92 48Q200 16 308 48Q330 54 330 72V138Q330 152 316 152Z";
-  const panel = "M94 142Q82 142 82 131V76Q82 64 99 59Q200 30 301 59Q318 64 318 76V131Q318 142 306 142Z";
-  const ink = "#1f1f1f";
-  const words = (text: string, y: number, size: number) => (
-    <g fontFamily="Pretendard Variable, Pretendard, sans-serif" fontWeight="900" fontSize={size} textAnchor="middle" letterSpacing="0.5">
-      <text x="200" y={y} fill="none" stroke={ink} strokeWidth="9" strokeLinejoin="round">{text}</text>
-      <text x="200" y={y} fill="none" stroke="#fff" strokeWidth="5" strokeLinejoin="round">{text}</text>
-      <text x="200" y={y} fill="#ff6fa8">{text}</text>
-    </g>
+function ClawTitle() {
+  const text = "CLAW MACHINE";
+  const t = (props: Record<string, string | number>) => (
+    <text x="160" y="45" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight="700" fontSize="42"
+      letterSpacing="1" strokeLinejoin="round" strokeLinecap="round" {...props}>{text}</text>
   );
   return (
-    <svg className="claw-sign" viewBox="-34 -20 468 178" role="img" aria-label="Claw Machine">
-      {/* wings */}
-      {[false, true].map((flip) => (
-        <g key={String(flip)} transform={`${flip ? "translate(400 0) scale(-1 1) " : ""}translate(82 52) scale(1.25) translate(-70 0)`}>
-          <path d={WING} fill="#fff" stroke={ink} strokeWidth="2.4" strokeLinejoin="round" />
-          <path d={WING_BLUSH} fill="none" stroke="#ffc9da" strokeWidth="3" strokeLinecap="round" />
-          <path d={WING_LINES} fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />
-        </g>
-      ))}
-      {/* stars peeking out behind the arch */}
-      <g className="claw-sign-stars" stroke={ink} strokeWidth="3" strokeLinejoin="round">
-        <polygon points={star(100, 30, 18)} fill="#ff8fb8" />
-        <polygon points={star(142, 10, 16)} fill="#ffe27a" />
-        <polygon points={star(258, 10, 16)} fill="#ffe27a" />
-        <polygon points={star(300, 30, 18)} fill="#ff8fb8" />
-        <polygon points={star(72, 56, 13)} fill="#c9b5f5" />
-        <polygon points={star(328, 56, 13)} fill="#c9b5f5" />
-      </g>
-      {/* the frame: an ink edge, yellow, pink stripes over it, then the lilac panel */}
-      <path d={frame} fill="none" stroke={ink} strokeWidth="22" strokeLinejoin="round" />
-      <path d={frame} fill="none" stroke="#ffe27a" strokeWidth="16" strokeLinejoin="round" />
-      <path d={frame} fill="none" stroke="#ff9ec4" strokeWidth="16" strokeDasharray="9 9" />
-      <path d={panel} fill="#cdb9f6" stroke={ink} strokeWidth="3" strokeLinejoin="round" />
-      {/* crown, sitting on the arch */}
-      <g transform="translate(0 -16)" stroke={ink} strokeWidth="3" strokeLinejoin="round">
-        <path d="M174 36L168 10L184 22L200 4L216 22L232 10L226 36Z" fill="#ffb3d1" />
-        <circle cx="168" cy="10" r="4" fill="#ffb3d1" />
-        <circle cx="200" cy="4" r="4.4" fill="#ffb3d1" />
-        <circle cx="232" cy="10" r="4" fill="#ffb3d1" />
-        <path d="M200 31c-6-4-8-8-5-10.5c2-1.6 4-.6 5 1c1-1.6 3-2.6 5-1c3 2.5 1 6.5-5 10.5Z" fill="#fff" strokeWidth="2" />
-      </g>
-      {/* a shine on the panel */}
-      <path d="M98 76Q100 68 112 64" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
-      {words("Claw", 90, 34)}
-      {words("Machine", 122, 25)}
-      <Flower x={116} y={113} />
-      <Flower x={284} y={113} />
+    <svg className="cs-title" viewBox="0 0 320 62" role="img" aria-label="CLAW MACHINE">
+      <defs>
+        <linearGradient id="cs-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.1" stopColor="#ffd9ea" />
+          <stop offset="0.5" stopColor="#ff8ec0" />
+          <stop offset="1" stopColor="#ff4f9a" />
+        </linearGradient>
+        <pattern id="cs-dots" width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="#d6246e" />
+        </pattern>
+        <linearGradient id="cs-dot-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="1" />
+        </linearGradient>
+        <mask id="cs-dot-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="62">
+          <rect width="320" height="62" fill="url(#cs-dot-fade)" />
+        </mask>
+        <linearGradient id="cs-gloss" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.22" stopColor="#fff" stopOpacity="0.9" />
+          <stop offset="0.4" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {t({ fill: "#ff9ec4", stroke: "#ff9ec4", strokeWidth: 19 })}
+      {t({ fill: "#fff", stroke: "#fff", strokeWidth: 13 })}
+      {t({ fill: "#c2255c", stroke: "#c2255c", strokeWidth: 6 })}
+      {t({ fill: "url(#cs-fill)" })}
+      <g mask="url(#cs-dot-mask)" opacity="0.5">{t({ fill: "url(#cs-dots)" })}</g>
+      {t({ fill: "url(#cs-gloss)" })}
     </svg>
+  );
+}
+
+/**
+ * The sign over the rail, a pastel sticker like its letters: a soft pink bubble with a halftone
+ * shade and a gloss, edged deep pink, white and a pink halo; a TICKY ribbon on its top edge,
+ * CLAW MACHINE in puffy letters, a row of twinkling bulbs, and hearts and stars stuck round it
+ */
+function ClawSign() {
+  return (
+    <div className="claw-sign" role="img" aria-label="Ticky Claw Machine">
+      {/* little stickers round it, in the letters' style */}
+      <svg className="cs-deco heart a" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7C2 4 4.5 2 7 2C9 2 11 3 12 5C13 3 15 2 17 2C19.5 2 22 4 22 7C22 11 19 15 12 20Z" /></svg>
+      <svg className="cs-deco star b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.6 8.6L21.5 9.2L16.2 13.7L17.9 20.5L12 16.8L6.1 20.5L7.8 13.7L2.5 9.2L9.4 8.6Z" /></svg>
+      <svg className="cs-deco heart c" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7C2 4 4.5 2 7 2C9 2 11 3 12 5C13 3 15 2 17 2C19.5 2 22 4 22 7C22 11 19 15 12 20Z" /></svg>
+      <svg className="cs-deco star d" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.6 8.6L21.5 9.2L16.2 13.7L17.9 20.5L12 16.8L6.1 20.5L7.8 13.7L2.5 9.2L9.4 8.6Z" /></svg>
+      <div className="cs-inner">
+        {/* TICKY on a ribbon with folded tails */}
+        <span className="cs-tag">
+          <svg className="cs-tails" viewBox="0 0 160 30" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M30 7H3L12 16L3 25H30Z" />
+            <path d="M130 7H157L148 16L157 25H130Z" />
+          </svg>
+          <b>TICKY</b>
+        </span>
+        <ClawTitle />
+        <span className="cs-bulbs" aria-hidden="true">{Array.from({ length: 15 }, (_, i) => <i key={i} />)}</span>
+      </div>
+    </div>
   );
 }
 
@@ -192,25 +177,36 @@ function ClawIntroCard({ count, onStart }: { count: number; onStart: () => void 
  * everything dimmed behind it. START / Space / Enter starts the game, Esc stops it; either way the
  * window hides.
  */
-export function ClawIntroWindow({ count: first }: { count: number }) {
-  // each showing says how many Tickies the 미션 is for, and pops the card in afresh
-  const [shown, setShown] = useState({ count: first, n: 0 });
-  useEffect(() => on<number>("ticky:claw-intro", (count) => setShown((v) => ({ count, n: v.n + 1 }))), []);
+export function ClawIntroWindow({ count: first, clear: firstClear }: { count: number; clear?: Clear }) {
+  // each showing says what to show (and the 게임 방법 how many Tickies the 미션 is for), and pops it in afresh
+  const [shown, setShown] = useState<{ count: number; clear: Clear | null; n: number }>({ count: first, clear: firstClear ?? null, n: 0 });
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+  useEffect(() => {
+    const offs = [
+      on<number>("ticky:claw-intro", (count) => setShown((v) => ({ count, clear: null, n: v.n + 1 }))),
+      on<Clear>("ticky:claw-clear", (clear) => setShown((v) => ({ ...v, clear, n: v.n + 1 }))),
+    ];
+    return () => offs.forEach((off) => off());
+  }, []);
+  // Space / Enter: start the game (게임 방법) or carry on (미션 성공); Esc stops the game
   const done = (event: string) => {
     send(event);
     invoke("hide_claw_intro").catch(() => {});
   };
+  const ok = () => done(shownRef.current.clear ? EV.clawClearDone : EV.clawStart);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); done(EV.clawStart); }
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); ok(); }
       else if (e.key === "Escape") done(EV.clawQuit);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  if (shown.clear) return <MissionClear key={shown.n} clear={shown.clear} onClose={ok} full />;
   return (
     <div className="claw-intro" role="dialog" aria-label="게임 방법">
-      <ClawIntroCard key={shown.n} count={shown.count} onStart={() => done(EV.clawStart)} />
+      <ClawIntroCard key={shown.n} count={shown.count} onStart={ok} />
     </div>
   );
 }
@@ -218,6 +214,44 @@ export function ClawIntroWindow({ count: first }: { count: number }) {
 const CONFETTI = ["#ffd43b", "#ff6b9a", "#74c0fc", "#69db7c", "#b197fc", "#ffa94d", "#f04452"];
 
 interface Clear { sec: number; count: number; tries: number; stars: number }
+
+/** 미션 성공: an old flash-game results screen (full: over the whole window, in the popup window) */
+function MissionClear({ clear, onClose, full }: { clear: Clear; onClose: () => void; full?: boolean }) {
+  return (
+    <div className={full ? "mission-clear full" : "mission-clear"} role="dialog" aria-label="미션 성공">
+      <div className="mc-rays" aria-hidden="true" />
+      <div className="mc-confetti" aria-hidden="true">
+        {Array.from({ length: 28 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: `${(i * 37) % 100}%`,
+              background: CONFETTI[i % CONFETTI.length],
+              animationDelay: `${(i % 7) * 0.11}s`,
+              animationDuration: `${1.6 + (i % 5) * 0.25}s`,
+            }}
+          />
+        ))}
+      </div>
+      <div className="mc-card">
+        <div className="mc-title" aria-hidden="true">
+          <small>MISSION</small>
+          <span>{"CLEAR!".split("").map((ch, i) => <i key={i} style={{ animationDelay: `${0.25 + i * 0.06}s` }}>{ch}</i>)}</span>
+        </div>
+        <p className="mc-sub">미션 성공! {clear.count}마리 모두 선물 상자가 됐어요</p>
+        <div className="mc-stars" aria-label={`별 ${clear.stars}개`}>
+          {[0, 1, 2].map((i) => <i key={i} className={i < clear.stars ? "on" : ""} style={{ animationDelay: `${0.7 + i * 0.22}s` }} />)}
+        </div>
+        <dl className="mc-stats">
+          <div><dt>걸린 시간</dt><dd>{clear.sec.toFixed(1)}초</dd></div>
+          <div><dt>골인한 티키</dt><dd>{clear.count}/{clear.count}</dd></div>
+          <div><dt>집게를 내린 횟수</dt><dd>{clear.tries}번</dd></div>
+        </dl>
+        <button type="button" onClick={onClose}>확인 <small>(스페이스)</small></button>
+      </div>
+    </div>
+  );
+}
 
 const tellPet = (symbol: string, detail: TickyEvent) =>
   document.querySelector(`.pet[data-symbol="${CSS.escape(symbol)}"]`)?.dispatchEvent(new CustomEvent("ticky", { detail }));
@@ -257,7 +291,13 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
   /** Space / Enter while a popup is up closes it (the 게임 방법 first, then a results screen) */
   const closePopup = () => {
     if (introRef.current) { endIntro(); return true; }
-    if (clearRef.current) { clearRef.current = null; setClear(null); return true; }
+    if (clearRef.current) {
+      clearRef.current = null;
+      introClosedAt.current = performance.now(); // (the same Space doesn't send the claw down)
+      setClear(null);
+      if (inTauri()) invoke("hide_claw_intro").catch(() => {});
+      return true;
+    }
     return false;
   };
   const closePopupRef = useRef(closePopup);
@@ -305,12 +345,13 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
       invoke("claw_focus").catch(() => {});
       offs.push(on(EV.clawStart, () => endIntroRef.current()));
       offs.push(on(EV.clawQuit, () => onExitRef.current()));
+      offs.push(on(EV.clawClearDone, () => { if (clearRef.current) closePopupRef.current(); }));
     }
     return () => {
       claw.on = false; claw.drop = false; claw.move = 0;
       window.clearTimeout(openLater);
       offs.forEach((off) => off());
-      if (opened && introRef.current) invoke("hide_claw_intro").catch(() => {});
+      if ((opened && introRef.current) || clearRef.current) invoke("hide_claw_intro").catch(() => {});
     };
   }, []);
 
@@ -347,7 +388,11 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
           const sec = (performance.now() - cur.start) / 1000;
           missionRef.current = null;
           setMission(null);
-          setClear({ sec, count: all.length, tries: cur.tries, stars: sec <= 15 ? 3 : sec <= 22 ? 2 : 1 });
+          const result = { sec, count: all.length, tries: cur.tries, stars: sec <= 15 ? 3 : sec <= 22 ? 2 : 1 };
+          clearRef.current = result;
+          setClear(result);
+          // in the app: over the whole screen, in the popup window
+          if (inTauri()) invoke("show_claw_clear", { clear: result }).catch(() => {});
           fanfare();
           say("미션 성공!");
           // everyone cheers
@@ -438,27 +483,53 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
         <div className="claw-led claw-msg" aria-live="polite">{toast || HINT}</div>
         <ClawSign />
         <div className="claw-side">
+          {/* the scoreboard: the 미션 (how many in, seconds left) and how many caught so far */}
           {goal.length >= 2 && (
             <div
-              className={mission && GIFT_MS - (now - mission.start) <= 5000 ? "claw-led claw-mission hurry" : "claw-led claw-mission"}
+              className={`claw-score mission${mission ? " on" : ""}${mission && GIFT_MS - (now - mission.start) <= 5000 ? " hurry" : ""}`}
               title={`첫 티키를 넣은 뒤 30초 안에 ${goal.length}마리 모두 출구에 넣기`}
             >
-              미션 <b>{mission ? mission.got.length : 0}/{goal.length}</b>
-              {mission ? ` · ${Math.max(0, Math.ceil((GIFT_MS - (now - mission.start)) / 1000))}초` : " · 30초"}
+              <span className="label">MISSION</span>
+              <b>{mission ? mission.got.length : 0}<small>/{goal.length}</small></b>
+              <span className="timer">{mission ? Math.max(0, Math.ceil((GIFT_MS - (now - mission.start)) / 1000)) : 30}초</span>
             </div>
           )}
-          <div className="claw-led claw-wins">뽑은 티키 <b>{wins}</b></div>
+          <div className="claw-score wins">
+            <span className="label">뽑은 티키</span>
+            <b>{wins}</b>
+          </div>
           <button type="button" onClick={onExit}>그만하기</button>
         </div>
       </div>
-      <div className="claw-rail" />
+      {/* a striped awning with a scalloped edge along the machine's top, either side of the sign;
+          the claw's rail runs out of sight behind it, the cable coming down from under it */}
+      <svg className="claw-awning" width="100%" height="78" aria-hidden="true">
+        <defs>
+          <pattern id="claw-scallop" width="64" height="78" patternUnits="userSpaceOnUse">
+            <path d="M0 6H32V60A16 16 0 0 1 0 60Z" fill="#ff9ec4" />
+            <path d="M32 6H64V60A16 16 0 0 1 32 60Z" fill="#fff" />
+            <path d="M0 60A16 16 0 0 0 32 60A16 16 0 0 0 64 60" fill="none" stroke="#1f1f1f" strokeWidth="2.6" />
+            <path d="M32 9V60M0.8 9V60" stroke="#1f1f1f" strokeWidth="1.6" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="78" fill="url(#claw-scallop)" />
+        <rect y="2" width="100%" height="7" fill="#ff6fa8" />
+        <path d="M0 2H10000M0 9H10000" stroke="#1f1f1f" strokeWidth="2.6" />
+      </svg>
       <div className="claw-rig" aria-hidden="true">
         <div className="claw-cable" />
-        <div className="claw-carriage" />
-        <svg className="claw-head" viewBox="0 0 60 44">
-          <g className="prong prong-l"><path d="M26 10C12 16 8 30 16 42" /></g>
-          <g className="prong prong-r"><path d="M34 10C48 16 52 30 44 42" /></g>
-          <rect x="18" y="2" width="24" height="12" rx="5" className="claw-hub" />
+        {/* a pastel claw: a pink spring on the cable, a glossy dome, two chubby white prongs */}
+        <svg className="claw-head" viewBox="0 0 60 60">
+          <g className="prong prong-l"><path d="M19 32C9 38 6 48 12 56C13.5 58.5 17 57.5 16.5 55C13 48 14.5 41 23 36Z" /></g>
+          <g className="prong prong-r"><path d="M41 32C51 38 54 48 48 56C46.5 58.5 43 57.5 43.5 55C47 48 45.5 41 37 36Z" /></g>
+          <g className="claw-spring">
+            <ellipse cx="30" cy="5" rx="7" ry="2.8" />
+            <ellipse cx="30" cy="10" rx="8" ry="3" />
+            <ellipse cx="30" cy="15" rx="9" ry="3.2" />
+          </g>
+          <path className="claw-dome" d="M13 31C13 22 20.5 17 30 17C39.5 17 47 22 47 31Z" />
+          <rect className="claw-base" x="12" y="29" width="36" height="7" rx="3.5" />
+          <ellipse cx="23" cy="23" rx="4.5" ry="2.2" fill="#fff" opacity="0.85" />
         </svg>
       </div>
       {/* the 출구: a little glass prize box with a light-up sign and a striped front */}
@@ -479,40 +550,8 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
         </div>
       )}
       {/* 미션 성공: an old flash-game results screen */}
-      {clear && (
-        <div className="mission-clear" role="dialog" aria-label="미션 성공">
-          <div className="mc-rays" aria-hidden="true" />
-          <div className="mc-confetti" aria-hidden="true">
-            {Array.from({ length: 28 }, (_, i) => (
-              <i
-                key={i}
-                style={{
-                  left: `${(i * 37) % 100}%`,
-                  background: CONFETTI[i % CONFETTI.length],
-                  animationDelay: `${(i % 7) * 0.11}s`,
-                  animationDuration: `${1.6 + (i % 5) * 0.25}s`,
-                }}
-              />
-            ))}
-          </div>
-          <div className="mc-card">
-            <div className="mc-title" aria-hidden="true">
-              <small>MISSION</small>
-              <span>{"CLEAR!".split("").map((ch, i) => <i key={i} style={{ animationDelay: `${0.25 + i * 0.06}s` }}>{ch}</i>)}</span>
-            </div>
-            <p className="mc-sub">미션 성공! {clear.count}마리 모두 선물 상자가 됐어요</p>
-            <div className="mc-stars" aria-label={`별 ${clear.stars}개`}>
-              {[0, 1, 2].map((i) => <i key={i} className={i < clear.stars ? "on" : ""} style={{ animationDelay: `${0.7 + i * 0.22}s` }} />)}
-            </div>
-            <dl className="mc-stats">
-              <div><dt>걸린 시간</dt><dd>{clear.sec.toFixed(1)}초</dd></div>
-              <div><dt>골인한 티키</dt><dd>{clear.count}/{clear.count}</dd></div>
-              <div><dt>집게를 내린 횟수</dt><dd>{clear.tries}번</dd></div>
-            </dl>
-            <button type="button" onClick={() => closePopupRef.current()}>확인 <small>(스페이스)</small></button>
-          </div>
-        </div>
-      )}
+      {/* 미션 성공 in the browser preview (the app shows it in its own window, over the whole screen) */}
+      {clear && !inTauri() && <MissionClear clear={clear} onClose={() => closePopupRef.current()} />}
 
     </div>
   );
