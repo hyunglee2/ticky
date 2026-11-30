@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the Tickies' window and the settings window",
-  "windows": ["main", "settings", "tease", "welcome"],
+  "windows": ["main", "settings", "tease", "welcome", "clawintro"],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",

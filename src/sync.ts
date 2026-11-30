@@ -45,6 +45,8 @@ export const EV = {
   hello: "ticky:hello",
   teaseDone: "ticky:tease-done",     // tease → main: { symbol, hits } just before it closes
   teaseClosed: "ticky:tease-closed", // Rust → main: the tease window is gone
+  clawStart: "ticky:claw-start",     // 게임 방법 popup → main: START
+  clawQuit: "ticky:claw-quit",       // 게임 방법 popup → main: Esc, stop the game
 } as const;
 
 /** Send to every window (no-op in the browser preview). */

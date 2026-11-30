@@ -102,6 +102,12 @@ export default function App() {
   }, []);
   useEffect(() => () => Object.values(giftTimers.current).forEach((t) => window.clearTimeout(t)), []);
   useEffect(() => { if (layout !== "roam") setClawing(false); }, [layout]);
+  // its 게임 방법 lives in a window of its own that takes a moment to load: make it ahead of time
+  useEffect(() => {
+    if (!inTauri()) return;
+    const t = window.setTimeout(() => invoke("prepare_claw_intro").catch(() => {}), 4000);
+    return () => window.clearTimeout(t);
+  }, []);
   const [commute, setCommute] = useState<"in" | "out" | null>(null);
   const switchLayout = (next: Layout) => {
     if (next === layout) return;

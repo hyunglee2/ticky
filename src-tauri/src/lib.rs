@@ -232,6 +232,58 @@ async fn open_tease(app: AppHandle, symbol: String, mode: Option<String>) -> Res
     Ok(())
 }
 
+/// 인형뽑기 게임 방법: a transparent window over the whole screen the Tickies are on, with the popup
+/// in the middle. A new window takes a while to load, so it's made ahead of time, hidden
+/// (prepare_claw_intro), and only shown and hidden after that.
+fn claw_intro_window(app: &AppHandle, count: u32) -> Result<tauri::WebviewWindow, String> {
+    if let Some(w) = app.get_webview_window("clawintro") {
+        return Ok(w);
+    }
+    let url = format!("index.html?view=clawintro&s={count}");
+    tauri::WebviewWindowBuilder::new(app, "clawintro", tauri::WebviewUrl::App(url.into()))
+        .title("ticky")
+        .transparent(true)
+        .decorations(false)
+        .shadow(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(false)
+        .visible(false)
+        .focused(false)
+        .inner_size(400.0, 300.0)
+        .build()
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn prepare_claw_intro(app: AppHandle) -> Result<(), String> {
+    claw_intro_window(&app, 0).map(|_| ())
+}
+
+/// Cover the screen the Tickies are on and show the 게임 방법 (count: Tickies for the 미션, 0 = none).
+#[tauri::command]
+async fn show_claw_intro(app: AppHandle, count: u32) -> Result<(), String> {
+    let w = claw_intro_window(&app, count)?;
+    let main = app.get_webview_window("main").ok_or("no main window")?;
+    let monitor = main.current_monitor().ok().flatten()
+        .or(main.primary_monitor().ok().flatten())
+        .ok_or("no monitor")?;
+    let work = monitor.work_area();
+    let _ = w.set_size(PhysicalSize::new(work.size.width, work.size.height));
+    let _ = w.set_position(PhysicalPosition::new(work.position.x, work.position.y));
+    let _ = w.emit("ticky:claw-intro", count);
+    let _ = w.show();
+    let _ = w.set_focus();
+    Ok(())
+}
+
+#[tauri::command]
+fn hide_claw_intro(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("clawintro") {
+        let _ = w.hide();
+    }
+}
+
 /// First run: the market picker, in a small transparent window in the middle of the screen
 /// (the Tickies' window is only a strip along the bottom).
 #[tauri::command]
@@ -500,6 +552,9 @@ pub fn run() {
             quit_app,
             claw_keys,
             claw_focus,
+            prepare_claw_intro,
+            show_claw_intro,
+            hide_claw_intro,
             autostart::get_autostart,
             autostart::set_autostart,
             open_settings,

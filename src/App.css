@@ -1591,3 +1591,142 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 @media (prefers-reduced-motion: reduce) {
   .mc-rays, .mc-confetti i, .claw-mission.hurry { animation: none; }
 }
+
+/* 인형뽑기 게임 방법: a game-style popup in the middle of the screen, everything dimmed behind it
+   (in the app it has its own window over the whole screen: ClawIntroWindow) */
+.claw-intro {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  background: rgba(31, 31, 31, 0.3);
+  cursor: default;
+  animation: mc-fade 0.25s ease-out both;
+}
+/* the frame: pink-and-yellow stripes like the sign, a black edge, a soft pink panel inside */
+.ci-card {
+  padding: 12px;
+  font-family: var(--ui-font);
+  color: var(--ink);
+  background: repeating-linear-gradient(135deg, #ff9ec4 0 9px, #ffe27a 9px 18px);
+  border: 4px solid var(--ink);
+  border-radius: 30px;
+  box-shadow: 0 8px 0 var(--ink), 0 24px 48px rgba(0, 0, 0, 0.22);
+  animation: mc-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.ci-inner {
+  position: relative;
+  padding: 44px 32px 20px;
+  text-align: center;
+  background: #fff6fa;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+}
+/* the title: a ribbon sitting on the top edge */
+.ci-ribbon {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 6px 30px 7px;
+  font: 900 calc(22px * var(--t, 1)) var(--ui-font);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: #fff;
+  background: #ff6fa8;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+/* three steps side by side */
+.ci-tiles { display: flex; gap: 18px; margin: 0 0 30px; padding: 0; list-style: none; }
+.ci-tiles li {
+  position: relative;
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 12px 16px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+}
+.ci-num {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font: 900 calc(14px * var(--t, 1)) var(--ui-font);
+  font-style: normal;
+  color: #fff;
+  background: #f04452;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+}
+.ci-art { height: 46px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.ci-tiles b { font: 900 calc(19px * var(--t, 1)) var(--ui-font); }
+.ci-tiles small { font-size: calc(13px * var(--t, 1)); line-height: 1.4; color: #8a7f86; white-space: nowrap; }
+.claw-intro kbd {
+  display: inline-block;
+  min-width: 26px;
+  padding: 2px 7px 3px;
+  font: 800 calc(12px * var(--t, 1)) var(--ui-font);
+  text-align: center;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.ci-art kbd { font-size: calc(17px * var(--t, 1)); min-width: 38px; padding: 4px 9px 5px; border-width: 2.5px; box-shadow: 0 3px 0 var(--ink); }
+.ci-art kbd.space { min-width: 96px; letter-spacing: 0.08em; }
+/* the big START */
+.ci-start {
+  display: block;
+  margin: 0 auto 16px;
+  padding: 9px 56px 11px;
+  font: 900 calc(25px * var(--t, 1)) var(--ui-font);
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: #ff6fa8;
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  box-shadow: 0 4px 0 var(--ink);
+  cursor: pointer;
+  animation: ci-pulse 1.1s ease-in-out infinite;
+}
+.ci-start:active { translate: 0 4px; box-shadow: none; }
+.ci-foot { margin: 0; font-size: calc(12.5px * var(--t, 1)); color: #8a7f86; }
+.ci-foot kbd { min-width: 0; padding: 0 6px 1px; font-size: calc(11px * var(--t, 1)); box-shadow: 0 1px 0 var(--ink); }
+@keyframes ci-pulse { 50% { scale: 1.06; } }
+@media (prefers-reduced-motion: reduce) { .ci-start { animation: none; } }
+
+/* the 미션 in the 게임 방법 popup: its own lilac strip with a tag on the edge */
+.ci-mission {
+  position: relative;
+  margin: 0 0 30px;
+  padding: 20px 16px 13px;
+  background: #ece3ff;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+}
+.ci-mission-tag {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 16px 3px;
+  font: 900 calc(13px * var(--t, 1)) var(--ui-font);
+  letter-spacing: 0.25em;
+  color: var(--ink);
+  background: #ffd43b;
+  border: 2.5px solid var(--ink);
+  border-radius: 99px;
+}
+.ci-mission p { margin: 0; font-size: calc(18px * var(--t, 1)); }
+.ci-mission small { display: block; margin-top: 4px; font-size: calc(13px * var(--t, 1)); color: #7a6aa6; }

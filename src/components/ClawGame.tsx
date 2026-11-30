@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { inTauri } from "../clickThrough";
+import { EV, on, send } from "../sync";
 import { claw, CLAW, GIFT_MS, type ClawResult } from "../claw";
 import type { TickyEvent } from "../roam";
 
@@ -129,6 +130,91 @@ function ClawSign() {
   );
 }
 
+/** the 선물 상자 옷 as a little present, for the 게임 방법 */
+const GiftIcon = () => (
+  <svg viewBox="0 0 40 36" width="46" height="41" aria-hidden="true">
+    <g stroke="#1f1f1f" strokeWidth="2.4" strokeLinejoin="round">
+      <rect x="5" y="14" width="30" height="19" rx="3" fill="#ff8fab" />
+      <rect x="3" y="9" width="34" height="7" rx="2.5" fill="#ff8fab" />
+      <rect x="17" y="9" width="6" height="24" fill="#ffd43b" />
+      <path d="M20 9C14 1 6 3 9 8C10.5 10 15 10 20 9ZM20 9C26 1 34 3 31 8C29.5 10 25 10 20 9Z" fill="#ffd43b" />
+    </g>
+  </svg>
+);
+
+/**
+ * 게임 방법: dressed like the Claw Machine sign — a pink-and-yellow striped frame, a ribbon title,
+ * three step tiles side by side, the 미션 in its own strip (count: Tickies to get in; under 2, no
+ * 미션), and a big START
+ */
+function ClawIntroCard({ count, onStart }: { count: number; onStart: () => void }) {
+  return (
+    <div className="ci-card">
+      <div className="ci-inner">
+        <div className="ci-ribbon">HOW TO PLAY</div>
+        <ol className="ci-tiles">
+          <li>
+            <i className="ci-num">1</i>
+            <span className="ci-art"><kbd>←</kbd><kbd>→</kbd></span>
+            <b>옮기기</b>
+            <small>누르고 있으면<br />집게가 좌우로 움직여요</small>
+          </li>
+          <li>
+            <i className="ci-num">2</i>
+            <span className="ci-art"><kbd className="space">SPACE</kbd></span>
+            <b>뽑기</b>
+            <small>집게가 내려가서<br />티키를 잡아요</small>
+          </li>
+          <li>
+            <i className="ci-num">3</i>
+            <span className="ci-art"><GiftIcon /></span>
+            <b>골인!</b>
+            <small>출구에 넣으면<br />선물 상자 옷을 입어요</small>
+          </li>
+        </ol>
+        {count >= 2 && (
+          <div className="ci-mission">
+            <span className="ci-mission-tag">MISSION</span>
+            <p><b>티키 {count}마리를 모두 선물 상자로 만들어라!</b></p>
+            <small>첫 골인부터 30초 안에 전부 출구로!</small>
+          </div>
+        )}
+        <button type="button" className="ci-start" onClick={onStart}>START!</button>
+        <p className="ci-foot"><kbd>SPACE</kbd> 시작 · <kbd>Esc</kbd> 그만하기 · 집게가 미끄러질 수도 있어요</p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The 게임 방법 in its own window (Rust show_claw_intro: transparent, over the whole screen,
+ * focused; made ahead of time and kept hidden in between): the card in the middle of the screen,
+ * everything dimmed behind it. START / Space / Enter starts the game, Esc stops it; either way the
+ * window hides.
+ */
+export function ClawIntroWindow({ count: first }: { count: number }) {
+  // each showing says how many Tickies the 미션 is for, and pops the card in afresh
+  const [shown, setShown] = useState({ count: first, n: 0 });
+  useEffect(() => on<number>("ticky:claw-intro", (count) => setShown((v) => ({ count, n: v.n + 1 }))), []);
+  const done = (event: string) => {
+    send(event);
+    invoke("hide_claw_intro").catch(() => {});
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); done(EV.clawStart); }
+      else if (e.key === "Escape") done(EV.clawQuit);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <div className="claw-intro" role="dialog" aria-label="게임 방법">
+      <ClawIntroCard key={shown.n} count={shown.count} onStart={() => done(EV.clawStart)} />
+    </div>
+  );
+}
+
 const CONFETTI = ["#ffd43b", "#ff6b9a", "#74c0fc", "#69db7c", "#b197fc", "#ffa94d", "#f04452"];
 
 interface Clear { sec: number; count: number; tries: number; stars: number }
@@ -156,6 +242,30 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
   const [clear, setClear] = useState<Clear | null>(null);
   const clearRef = useRef(clear);
   clearRef.current = clear;
+  // 게임 방법: a popup in the middle of the screen each time the game starts; the claw waits for it
+  const [intro, setIntro] = useState(true);
+  const introRef = useRef(intro);
+  introRef.current = intro;
+  const introClosedAt = useRef(0);
+  const endIntro = () => {
+    if (!introRef.current) return;
+    introRef.current = false;
+    introClosedAt.current = performance.now();
+    setIntro(false);
+    if (inTauri()) invoke("hide_claw_intro").catch(() => {});
+  };
+  /** Space / Enter while a popup is up closes it (the 게임 방법 first, then a results screen) */
+  const closePopup = () => {
+    if (introRef.current) { endIntro(); return true; }
+    if (clearRef.current) { clearRef.current = null; setClear(null); return true; }
+    return false;
+  };
+  const closePopupRef = useRef(closePopup);
+  closePopupRef.current = closePopup;
+  const endIntroRef = useRef(endIntro);
+  endIntroRef.current = endIntro;
+  const onExitRef = useRef(onExit);
+  onExitRef.current = onExit;
   const sayRef = useRef<(text: string) => void>(() => {});
 
   // the 미션 clock: counts down while one is under way; time's up when the first one's 옷 comes off
@@ -181,8 +291,27 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
     });
     // the keys only reach a focused window (the Tickies' window usually isn't): ask for the focus,
     // and read the keys from the system as well (below)
-    if (inTauri()) invoke("claw_focus").catch(() => {});
-    return () => { claw.on = false; claw.drop = false; claw.move = 0; };
+    // the 게임 방법 opens in its own window in the middle of the screen; it says when to start (or stop)
+    // (opened a beat later and cancelled on cleanup: React's dev mode mounts twice, which would
+    // open it twice)
+    const offs: (() => void)[] = [];
+    let opened = false;
+    const openLater = window.setTimeout(() => {
+      if (!inTauri() || !introRef.current) return;
+      opened = true;
+      invoke("show_claw_intro", { count: goalRef.current.length >= 2 ? goalRef.current.length : 0 }).catch(() => endIntroRef.current());
+    }, 0);
+    if (inTauri()) {
+      invoke("claw_focus").catch(() => {});
+      offs.push(on(EV.clawStart, () => endIntroRef.current()));
+      offs.push(on(EV.clawQuit, () => onExitRef.current()));
+    }
+    return () => {
+      claw.on = false; claw.drop = false; claw.move = 0;
+      window.clearTimeout(openLater);
+      offs.forEach((off) => off());
+      if (opened && introRef.current) invoke("hide_claw_intro").catch(() => {});
+    };
   }, []);
 
   // how a round ended: a word up top, the Ticky reacts, and the very first catch gets a present
@@ -243,7 +372,7 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
     let sys: -1 | 0 | 1 = 0; // from the system poll
     const update = () => {
       const k = held[held.length - 1];
-      claw.move = clearRef.current ? 0 : k === "ArrowLeft" ? -1 : k === "ArrowRight" ? 1 : sys;
+      claw.move = clearRef.current || introRef.current ? 0 : k === "ArrowLeft" ? -1 : k === "ArrowRight" ? 1 : sys;
     };
     let was = { left: false, right: false, drop: false, quit: false };
     let polling = true;
@@ -260,8 +389,7 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
           else if (!k.right) sys = -1;
           update();
           if (k.drop && !was.drop) {
-            if (clearRef.current) setClear(null);
-            else if (claw.phase === "aim") claw.drop = true;
+            if (!closePopupRef.current() && claw.phase === "aim" && performance.now() - introClosedAt.current > 400) claw.drop = true;
           }
           if (k.quit && !was.quit) { onExit(); break; }
           was = k;
@@ -279,8 +407,7 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
       } else if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown") {
         e.preventDefault();
         if (e.repeat) return;
-        if (clearRef.current) setClear(null);
-        else if (claw.phase === "aim") claw.drop = true;
+        if (!closePopupRef.current() && claw.phase === "aim" && performance.now() - introClosedAt.current > 400) claw.drop = true;
       }
     };
     const onUp = (e: KeyboardEvent) => {
@@ -345,6 +472,12 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
         <i className="chute-star s2" aria-hidden="true" />
         <div className="chute-front" aria-hidden="true"><span>PRIZE</span></div>
       </div>
+      {/* 게임 방법 in the browser preview (the app shows it in its own window, in the middle of the screen) */}
+      {intro && !inTauri() && (
+        <div className="claw-intro" role="dialog" aria-label="게임 방법">
+          <ClawIntroCard count={goal.length} onStart={() => closePopupRef.current()} />
+        </div>
+      )}
       {/* 미션 성공: an old flash-game results screen */}
       {clear && (
         <div className="mission-clear" role="dialog" aria-label="미션 성공">
@@ -376,7 +509,7 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
               <div><dt>골인한 티키</dt><dd>{clear.count}/{clear.count}</dd></div>
               <div><dt>집게를 내린 횟수</dt><dd>{clear.tries}번</dd></div>
             </dl>
-            <button type="button" onClick={() => setClear(null)}>확인 <small>(스페이스)</small></button>
+            <button type="button" onClick={() => closePopupRef.current()}>확인 <small>(스페이스)</small></button>
           </div>
         </div>
       )}
