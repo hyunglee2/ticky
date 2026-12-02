@@ -48,7 +48,10 @@ export function RunnerGame({ onExit }: { onExit: () => void }) {
   const press = () => {
     const g = game.current;
     if (g.phase === "ready" || g.phase === "over") {
-      Object.assign(g, { phase: "run", y: 0, vy: 0, speed: SPEED0, run: 0, candles: [], nextIn: 600, newBest: false });
+      // the first candle is already on the board, about 1.6 s ahead, so there's no long empty run
+      // from the right edge of a wide screen; the next ones come in from the edge as usual
+      const first: Candle = { x: Math.min(width.current + 20, TICKY_X + SPEED0 * 1.6), w: 22, h: 40, up: Math.random() < 0.5 };
+      Object.assign(g, { phase: "run", y: 0, vy: 0, speed: SPEED0, run: 0, candles: [first], nextIn: Math.max(0, first.x + SPEED0 * 0.7 - (width.current + 20)), newBest: false });
     } else if (g.y <= 0.5) {
       g.vy = JUMP;
     }
