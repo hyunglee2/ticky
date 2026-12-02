@@ -257,7 +257,64 @@ fn claw_intro_window(app: &AppHandle, count: u32) -> Result<tauri::WebviewWindow
 
 #[tauri::command]
 async fn prepare_claw_intro(app: AppHandle) -> Result<(), String> {
-    claw_intro_window(&app, 0).map(|_| ())
+    claw_intro_window(&app, 0).map(|_| ())?;
+    claw_clock_window(&app).map(|_| ())
+}
+
+/// 인형뽑기 미션 countdown: a small see-through window in the middle of the screen that the
+/// mouse goes straight through and that never takes the focus (the game keeps the keys).
+/// Made ahead of time with the 게임 방법 window, hidden in between.
+fn claw_clock_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
+    if let Some(w) = app.get_webview_window("clawclock") {
+        return Ok(w);
+    }
+    let w = tauri::WebviewWindowBuilder::new(app, "clawclock", tauri::WebviewUrl::App("index.html?view=clawclock".into()))
+        .title("ticky")
+        .transparent(true)
+        .decorations(false)
+        .shadow(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(false)
+        .visible(false)
+        .focused(false)
+        .inner_size(CLOCK_SIZE, CLOCK_SIZE)
+        .build()
+        .map_err(|e| e.to_string())?;
+    let _ = w.set_ignore_cursor_events(true);
+    Ok(w)
+}
+const CLOCK_SIZE: f64 = 170.0;
+
+/// Show the countdown in the middle of the screen the Tickies are on, without focus. The page counts
+/// down to `deadline` (ms since the epoch) on its own and draws nothing once it's past, so a late
+/// or repeated call can't leave a stale clock up.
+#[tauri::command]
+async fn show_claw_clock(app: AppHandle, deadline: f64) -> Result<(), String> {
+    let w = claw_clock_window(&app)?;
+    let main = app.get_webview_window("main").ok_or("no main window")?;
+    let monitor = main.current_monitor().ok().flatten()
+        .or(main.primary_monitor().ok().flatten())
+        .ok_or("no monitor")?;
+    let work = monitor.work_area();
+    let size = (CLOCK_SIZE * monitor.scale_factor()).round() as i32;
+    let _ = w.set_size(PhysicalSize::new(size as u32, size as u32));
+    let _ = w.set_position(PhysicalPosition::new(
+        work.position.x + (work.size.width as i32 - size) / 2,
+        work.position.y + (work.size.height as i32 - size) / 2,
+    ));
+    let _ = w.emit("ticky:claw-clock", deadline);
+    // on top of the Tickies' window too (it comes to the front when it takes the keys), every second
+    raise_quietly(&w);
+    Ok(())
+}
+
+#[tauri::command]
+fn hide_claw_clock(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("clawclock") {
+        let _ = w.emit("ticky:claw-clock", 0.0); // (draws nothing, even if a late show puts it back up)
+        let _ = w.hide();
+    }
 }
 
 /// Cover the screen the Tickies are on and show the 게임 방법 (count: Tickies for the 미션, 0 = none).
@@ -466,6 +523,24 @@ async fn await_logo_drop(app: AppHandle) -> Option<LogoDrop> {
     .flatten()
 }
 
+/// Show a window and put it on top of the other always-on-top windows, without taking the focus.
+#[cfg(windows)]
+fn raise_quietly(window: &tauri::WebviewWindow) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
+    };
+    let Ok(hwnd) = window.hwnd() else { return };
+    // SAFETY: re-stacking our own top-level window
+    unsafe {
+        SetWindowPos(hwnd.0 as _, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    }
+}
+
+#[cfg(not(windows))]
+fn raise_quietly(window: &tauri::WebviewWindow) {
+    let _ = window.show();
+}
+
 /// Show a window without taking the focus from whatever has it.
 #[cfg(windows)]
 fn show_quietly(window: &tauri::WebviewWindow) {
@@ -573,6 +648,8 @@ pub fn run() {
             show_claw_intro,
             show_claw_clear,
             hide_claw_intro,
+            show_claw_clock,
+            hide_claw_clock,
             autostart::get_autostart,
             autostart::set_autostart,
             open_settings,

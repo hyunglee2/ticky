@@ -1602,14 +1602,14 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 /* 인형뽑기 미션: progress on the machine's top, red and blinking in the last 5 seconds */
 
 
-/* 미션 성공: an old flash-game results screen over the board */
+/* 미션 성공: an old flash-game results screen, dressed like the sign (pastel pink stickers) */
 .mission-clear {
   position: absolute;
   inset: calc(var(--top) + 12px) 0 0 0;
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: rgba(31, 31, 31, 0.35);
+  background: rgba(31, 31, 31, 0.3);
   cursor: default;
   animation: mc-fade 0.25s ease-out both;
 }
@@ -1650,9 +1650,9 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
   font-family: var(--ui-font);
   color: var(--ink);
   background: #fffaf2;
-  border: 4px solid var(--ink);
-  border-radius: 22px;
-  box-shadow: 0 7px 0 var(--ink);
+  border-radius: 26px;
+  /* like the sign: deep pink, white, a pink halo, a thin black line */
+  box-shadow: 0 0 0 3px #c2255c, 0 0 0 9px #fff, 0 0 0 14px #ff9ec4, 0 0 0 16px var(--ink), 0 8px 0 16px rgba(194, 37, 92, 0.3);
   animation: mc-pop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 @keyframes mc-pop { from { scale: 0.2; rotate: -10deg; opacity: 0; } }
@@ -1660,18 +1660,26 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 .mc-title small {
   display: block;
   font: 900 calc(15px * var(--t, 1)) var(--ui-font);
+  font-family: Fredoka, var(--ui-font);
+  font-weight: 700;
   letter-spacing: 0.4em;
-  color: #f04452;
+  color: #c2255c;
 }
 .mc-title span { display: inline-flex; rotate: -4deg; }
 /* chunky outlined letters dropping in one by one */
 .mc-title i {
-  font: 900 calc(48px * var(--t, 1)) var(--ui-font);
+  font: 700 calc(54px * var(--t, 1)) Fredoka, var(--ui-font);
   font-style: normal;
-  color: #ffd43b;
-  -webkit-text-stroke: 3px var(--ink);
-  paint-order: stroke fill;
-  text-shadow: 0 5px 0 var(--ink);
+  color: #ff6fa8;
+  background: linear-gradient(180deg, #ffd9ea 15%, #ff8ec0 55%, #ff4f9a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* a deep pink outline, a white sticker edge and a pink halo round the letters */
+  filter:
+    drop-shadow(1.5px 0 0 #c2255c) drop-shadow(-1.5px 0 0 #c2255c) drop-shadow(0 1.5px 0 #c2255c) drop-shadow(0 -1.5px 0 #c2255c)
+    drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)
+    drop-shadow(0 3px 0 #ff9ec4);
   animation: mc-letter 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both;
 }
 @keyframes mc-letter { from { translate: 0 -40px; scale: 1.6; opacity: 0; } }
@@ -1680,10 +1688,10 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 .mc-stars i {
   width: 38px;
   height: 38px;
-  background: #d9d4cc;
+  background: #e4ddd3;
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
 }
-.mc-stars i.on { background: #ffc61a; animation: mc-star 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+.mc-stars i.on { background: #ffd43b; animation: mc-star 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
 @keyframes mc-star { from { scale: 2.4; rotate: -90deg; opacity: 0; } }
 .mc-stats { margin: 0 0 14px; display: grid; gap: 4px; font-size: calc(13px * var(--t, 1)); }
 .mc-stats div { display: flex; align-items: baseline; gap: 6px; }
@@ -1693,14 +1701,14 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
   padding: 7px 26px;
   font: 800 calc(14px * var(--t, 1)) var(--ui-font);
   color: #fff;
-  background: #f04452;
-  border: 3px solid var(--ink);
+  background: #ff6fa8;
+  border: 2.5px solid #c2255c;
   border-radius: 99px;
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px var(--ink), 0 4px 0 4px rgba(194, 37, 92, 0.3);
   cursor: pointer;
 }
 .mc-card button small { font-weight: 600; opacity: 0.8; }
-.mc-card button:active { translate: 0 4px; box-shadow: none; }
+.mc-card button:active { translate: 0 3px; }
 @media (prefers-reduced-motion: reduce) {
   .mc-rays, .mc-confetti i, .claw-score .timer { animation: none; }
 }
@@ -1843,3 +1851,34 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 }
 .ci-mission p { margin: 0; font-size: calc(18px * var(--t, 1)); }
 .ci-mission small { display: block; margin-top: 4px; font-size: calc(13px * var(--t, 1)); color: #7a6aa6; }
+
+/* 인형뽑기 미션 countdown: an alarm clock ringing in the middle of the screen (its own window;
+   in the browser preview, over the board) */
+.claw-clock {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 150px;
+  height: 150px;
+  pointer-events: none;
+}
+.claw-clock.inline { position: absolute; top: calc(var(--top) + 130px); z-index: 6; }
+.cc-pop {
+  position: absolute;
+  inset: 0;
+  animation: cc-pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both;
+}
+@keyframes cc-pop { from { scale: 1.5; opacity: 0.4; } }
+/* the whole clock rattles like it's ringing */
+.cc-ring { width: 100%; height: 100%; overflow: visible; animation: cc-rattle 0.12s linear infinite alternate; transform-origin: 50% 54%; }
+@keyframes cc-rattle { from { rotate: -6deg; } to { rotate: 6deg; } }
+.cc-bell { transform-box: fill-box; animation: cc-bell 0.12s linear infinite alternate; }
+.cc-bell.l { transform-origin: 100% 100%; }
+.cc-bell.r { transform-origin: 0 100%; animation-direction: alternate-reverse; }
+@keyframes cc-bell { from { translate: 0 0; } to { translate: 0 -5px; } }
+/* the last 3 seconds: rattling harder, the whole clock blinking (the reds are in the drawing) */
+.claw-clock.last .cc-ring { animation-duration: 0.07s; }
+.claw-clock.last .cc-pop { animation: cc-pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both, cc-blink 0.5s steps(2) 0.45s infinite; }
+@keyframes cc-blink { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .cc-ring, .cc-bell, .claw-clock.last .cc-pop { animation: none; } }

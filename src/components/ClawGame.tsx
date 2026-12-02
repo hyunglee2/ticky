@@ -211,6 +211,104 @@ export function ClawIntroWindow({ count: first, clear: firstClear }: { count: nu
   );
 }
 
+/** the 미션 countdown shows for the last this many seconds */
+const CLOCK_FROM = 10;
+
+/**
+ * The countdown: an alarm clock ringing (rattling, its bells jumping) with the seconds left in it,
+ * popping bigger each second; red and faster for the last 3. Dressed like the sign and the 출구:
+ * a pastel pink sticker — deep pink line, white edge, pink halo, thin black line — with a halftone
+ * shade, a gloss, and the number in the sign's puffy letters.
+ */
+function ClawClock({ secs, inline }: { secs: number; inline?: boolean }) {
+  const last = secs <= 3;
+  const edge = last ? "#c41d3a" : "#c2255c";
+  const halo = last ? "#ff8a95" : "#ff9ec4";
+  const num = (props: Record<string, string | number>) => (
+    <text x="100" y="134" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight="700" fontSize="76"
+      strokeLinejoin="round" {...props}>{secs}</text>
+  );
+  return (
+    <div className={`claw-clock${last ? " last" : ""}${inline ? " inline" : ""}`} role="timer" aria-label={`남은 시간 ${secs}초`}>
+      <div key={secs} className="cc-pop">
+        <svg className="cc-ring" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="cc-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={last ? "#ffe3e6" : "#fff4f9"} />
+              <stop offset="0.6" stopColor={last ? "#ffb3bb" : "#ffd6e8"} />
+              <stop offset="1" stopColor={last ? "#ff8a95" : "#ffb8d6"} />
+            </linearGradient>
+            <pattern id="cc-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+              <circle cx="2.5" cy="2.5" r="1.1" fill={edge} opacity="0.25" />
+            </pattern>
+            <linearGradient id="cc-num" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0.15" stopColor={last ? "#ffd0d5" : "#ffd9ea"} />
+              <stop offset="0.55" stopColor={last ? "#ff6b7a" : "#ff8ec0"} />
+              <stop offset="1" stopColor={last ? "#f04452" : "#ff4f9a"} />
+            </linearGradient>
+            <linearGradient id="cc-gloss" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0.3" stopColor="#fff" stopOpacity="0.9" />
+              <stop offset="0.48" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {/* legs */}
+          <path d="M60 170L48 188M140 170L152 188" fill="none" stroke="#1f1f1f" strokeWidth="9" strokeLinecap="round" />
+          <path d="M60 170L48 188M140 170L152 188" fill="none" stroke={halo} strokeWidth="4.5" strokeLinecap="round" />
+          {/* bells and the hammer between them, sticker-edged */}
+          <g strokeLinejoin="round">
+            {[["l", "M28 66A31 31 0 0 1 72 24Z"], ["r", "M172 66A31 31 0 0 0 128 24Z"]].map(([side, d]) => (
+              <g key={side} className={`cc-bell ${side}`}>
+                <path d={d} fill="#1f1f1f" stroke="#1f1f1f" strokeWidth="11" />
+                <path d={d} fill="#fff" stroke="#fff" strokeWidth="8" />
+                <path d={d} fill="#ffe27a" stroke={edge} strokeWidth="3" />
+              </g>
+            ))}
+            <path d="M100 32V20M88 18H112" fill="none" stroke={edge} strokeWidth="5" strokeLinecap="round" />
+          </g>
+          {/* the body: thin black line, pink halo, white edge, deep pink line, then the pink body */}
+          <circle cx="100" cy="108" r="84" fill="#1f1f1f" />
+          <circle cx="100" cy="108" r="82" fill={halo} />
+          <circle cx="100" cy="108" r="77" fill="#fff" />
+          <circle cx="100" cy="108" r="74" fill={edge} />
+          <circle cx="100" cy="108" r="71" fill="url(#cc-body)" />
+          <circle cx="100" cy="108" r="71" fill="url(#cc-dots)" />
+          {/* the face */}
+          <circle cx="100" cy="108" r="55" fill="#fff" stroke={edge} strokeWidth="3" />
+          {Array.from({ length: 12 }, (_, i) => {
+            const ang = (i / 12) * Math.PI * 2;
+            return <line key={i} x1={100 + Math.sin(ang) * 48} y1={108 - Math.cos(ang) * 48} x2={100 + Math.sin(ang) * (i % 3 ? 44 : 41)} y2={108 - Math.cos(ang) * (i % 3 ? 44 : 41)} stroke={halo} strokeWidth="3.5" strokeLinecap="round" />;
+          })}
+          {/* a gloss on the body */}
+          <path d="M44 84A62 62 0 0 1 80 46" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
+          {/* the number, in the sign's puffy sticker letters */}
+          {num({ fill: halo, stroke: halo, strokeWidth: 16 })}
+          {num({ fill: "#fff", stroke: "#fff", strokeWidth: 11 })}
+          {num({ fill: edge, stroke: edge, strokeWidth: 5 })}
+          {num({ fill: "url(#cc-num)" })}
+          {num({ fill: "url(#cc-gloss)" })}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/** The countdown in its own window (Rust show_claw_clock): click-through, never focused */
+export function ClawClockWindow({ secs: fixed }: { secs: number | null }) {
+  // counts down to the deadline it was given (ms since the epoch; 0 = stop) by itself, and draws
+  // nothing once that's past: a stale or late message can't leave a clock up
+  const [deadline, setDeadline] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => on<number>("ticky:claw-clock", (d) => { setDeadline(d); setNow(Date.now()); }), []);
+  useEffect(() => {
+    if (!deadline) return;
+    const id = window.setInterval(() => setNow(Date.now()), 100);
+    return () => window.clearInterval(id);
+  }, [deadline]);
+  if (fixed) return <ClawClock secs={fixed} />; // ?s=7: a still one, to look at
+  const secs = Math.ceil((deadline - now) / 1000);
+  return secs > 0 && secs <= CLOCK_FROM ? <ClawClock secs={secs} /> : null;
+}
+
 const CONFETTI = ["#ffd43b", "#ff6b9a", "#74c0fc", "#69db7c", "#b197fc", "#ffa94d", "#f04452"];
 
 interface Clear { sec: number; count: number; tries: number; stars: number }
@@ -307,6 +405,18 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
   const onExitRef = useRef(onExit);
   onExitRef.current = onExit;
   const sayRef = useRef<(text: string) => void>(() => {});
+
+  // the countdown in the middle of the screen, for the last few seconds of a 미션
+  const clockSecs = mission && !clear ? Math.max(0, Math.ceil((GIFT_MS - (now - mission.start)) / 1000)) : null;
+  const clockShown = clockSecs !== null && clockSecs <= CLOCK_FROM && clockSecs > 0 ? clockSecs : null;
+  // (it counts down by itself from the deadline; telling it again each second also keeps it on top)
+  useEffect(() => {
+    if (!inTauri()) return;
+    const m = missionRef.current;
+    if (clockShown === null || !m) invoke("hide_claw_clock").catch(() => {});
+    else invoke("show_claw_clock", { deadline: Date.now() + (GIFT_MS - (performance.now() - m.start)) }).catch(() => {});
+  }, [clockShown]);
+  useEffect(() => () => { if (inTauri()) invoke("hide_claw_clock").catch(() => {}); }, []);
 
   // the 미션 clock: counts down while one is under way; time's up when the first one's 옷 comes off
   useEffect(() => {
@@ -550,6 +660,8 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
         </div>
       )}
       {/* 미션 성공: an old flash-game results screen */}
+      {/* the countdown in the browser preview (the app shows it in its own window, mid-screen) */}
+      {clockShown !== null && !inTauri() && <ClawClock secs={clockShown} inline />}
       {/* 미션 성공 in the browser preview (the app shows it in its own window, over the whole screen) */}
       {clear && !inTauri() && <MissionClear clear={clear} onClose={() => closePopupRef.current()} />}
 
