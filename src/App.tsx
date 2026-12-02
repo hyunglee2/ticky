@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pet } from "./components/Pet";
 import { ClawGame } from "./components/ClawGame";
+import { RunnerGame } from "./components/RunnerGame";
 import { GIFT_MS } from "./claw";
 import { Toolbar } from "./components/Toolbar";
 import { Onboarding } from "./components/Onboarding";
@@ -89,6 +90,9 @@ export default function App() {
   const [onScreen, setOnScreen] = useState<Layout>(layout);
   // 인형뽑기 (claw.ts): the claw game over the whole screen, from the corner Ticky's menu
   const [clawing, setClawing] = useState(false);
+  // 티키 달리기 (RunnerGame): an endless runner along the bottom, from the same menu
+  const [running, setRunning] = useState(false);
+  const stopRun = useCallback(() => setRunning(false), []);
   const stopClaw = useCallback(() => setClawing(false), []);
   const [gifts, setGifts] = useState<Record<string, true>>({});
   const giftTimers = useRef<Record<string, number>>({});
@@ -107,7 +111,7 @@ export default function App() {
     giftTimers.current = {};
     setGifts({});
   }, []);
-  useEffect(() => { if (layout !== "roam") setClawing(false); }, [layout]);
+  useEffect(() => { if (layout !== "roam") { setClawing(false); setRunning(false); } }, [layout]);
   // its 게임 방법 lives in a window of its own that takes a moment to load: make it ahead of time
   useEffect(() => {
     if (!inTauri()) return;
@@ -408,7 +412,8 @@ export default function App() {
       {!watch.ready && !inTauri() && <Onboarding onPick={watch.start} />}
       {watch.ready && (
         <>
-          <Toolbar layout={layout} onLayout={switchLayout} onSettings={openSettings} onMove={moveHouse} onClaw={() => setClawing(true)} />
+          <Toolbar layout={layout} onLayout={switchLayout} onSettings={openSettings} onMove={moveHouse} onClaw={() => { setRunning(false); setClawing(true); }} onRun={() => { setClawing(false); setRunning(true); }} />
+          {running && onScreen === "roam" && !commute && <RunnerGame onExit={stopRun} />}
           {clawing && onScreen === "roam" && !commute && <ClawGame targets={shownKey} onWin={giftFor} onMissionFail={clearGifts} onExit={stopClaw} />}
           {teasing && !inTauri() && (
             <div className="tease-inline">

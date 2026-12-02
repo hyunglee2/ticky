@@ -1882,3 +1882,80 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 .claw-clock.last .cc-pop { animation: cc-pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both, cc-blink 0.5s steps(2) 0.45s infinite; }
 @keyframes cc-blink { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .cc-ring, .cc-bell, .claw-clock.last .cc-pop { animation: none; } }
+
+/* ---- 티키 달리기 (RunnerGame.tsx): a strip along the bottom of the screen ---- */
+.runner-game {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 330px; /* room for the jump (about 160px up) above a Ticky on the ground */
+  z-index: 50;
+  overflow: hidden;
+  user-select: none;
+  background: linear-gradient(180deg, rgba(255, 250, 242, 0) 0, rgba(255, 250, 242, 0.97) 60px);
+  border-top: 0;
+}
+/* the score and best, like the 인형뽑기 badges, and 그만하기 */
+.rg-hud { position: absolute; top: 34px; left: 20px; display: flex; align-items: center; gap: 16px; z-index: 2; }
+.rg-best b { color: #c2255c; }
+.rg-quit {
+  padding: 7px 16px 8px;
+  font: 800 calc(13px * var(--t, 1)) var(--ui-font);
+  color: var(--ink);
+  background: #fff;
+  border: 2.5px solid var(--ink);
+  border-radius: 99px;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+}
+.rg-quit:active { translate: 0 3px; box-shadow: none; }
+/* the ground: a black line with dashes sliding by */
+.rg-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--rg-ground);
+  border-top: 3px solid var(--ink);
+  background: repeating-linear-gradient(90deg, #ffe27a 0 20px, #fff 20px 40px) 0 6px / 100% 6px no-repeat, #fffaf2;
+}
+.rg-candle { position: absolute; bottom: calc(var(--rg-ground) - 1px); overflow: visible; }
+.rg-ticky { position: absolute; bottom: calc(var(--rg-ground) - 6px); }
+.rg-ticky svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rg-ticky svg > ellipse:first-child { display: none; }
+/* the start / game over card */
+.rg-card {
+  position: absolute;
+  left: 50%;
+  top: 90px;
+  translate: -50% 0;
+  min-width: 300px;
+  padding: 12px 24px 14px;
+  text-align: center;
+  font-family: var(--ui-font);
+  color: var(--ink);
+  background: #fffaf2;
+  border-radius: 22px;
+  box-shadow: 0 0 0 3px #c2255c, 0 0 0 8px #fff, 0 0 0 12px #ff9ec4, 0 0 0 14px var(--ink);
+  animation: mc-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.rg-card b {
+  display: block;
+  font: 700 calc(30px * var(--t, 1)) Fredoka, var(--ui-font);
+  color: #ff4f9a;
+  -webkit-text-stroke: 4px #fff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 0.8px #c2255c) drop-shadow(0 2px 0 #ff9ec4);
+}
+.rg-card p { margin: 6px 0 0; font-size: calc(13px * var(--t, 1)); }
+.rg-card strong { color: #c2255c; font-size: 1.2em; }
+.rg-keys { color: #777; }
+.rg-keys kbd {
+  padding: 0 6px 1px;
+  font: 800 calc(11px * var(--t, 1)) var(--ui-font);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 2px 0 var(--ink);
+}
