@@ -101,6 +101,12 @@ export default function App() {
     }, GIFT_MS);
   }, []);
   useEffect(() => () => Object.values(giftTimers.current).forEach((t) => window.clearTimeout(t)), []);
+  // the 미션's 30 seconds ran out: everyone takes the 선물 상자 옷 off, a fresh start
+  const clearGifts = useCallback(() => {
+    Object.values(giftTimers.current).forEach((t) => window.clearTimeout(t));
+    giftTimers.current = {};
+    setGifts({});
+  }, []);
   useEffect(() => { if (layout !== "roam") setClawing(false); }, [layout]);
   // its 게임 방법 lives in a window of its own that takes a moment to load: make it ahead of time
   useEffect(() => {
@@ -403,7 +409,7 @@ export default function App() {
       {watch.ready && (
         <>
           <Toolbar layout={layout} onLayout={switchLayout} onSettings={openSettings} onMove={moveHouse} onClaw={() => setClawing(true)} />
-          {clawing && onScreen === "roam" && !commute && <ClawGame targets={shownKey} onWin={giftFor} onExit={stopClaw} />}
+          {clawing && onScreen === "roam" && !commute && <ClawGame targets={shownKey} onWin={giftFor} onMissionFail={clearGifts} onExit={stopClaw} />}
           {teasing && !inTauri() && (
             <div className="tease-inline">
               <Tease symbol={teasing} bridge={snapshot} onDone={(hits) => teaseDone(teasing, hits)} />

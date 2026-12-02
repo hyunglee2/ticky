@@ -357,12 +357,21 @@ const tellPet = (symbol: string, detail: TickyEvent) =>
 /**
  * onWin: a Ticky was dropped in the 출구 (App dresses it in the 선물 상자 옷 for a while).
  * targets: the Tickies on screen, comma-separated (the 미션 is to get all of them in).
+ * When the 미션's 30 seconds run out, onMissionFail: everyone's 선물 상자 옷 comes off.
  */
-export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (symbol: string) => void; onExit: () => void }) {
+export function ClawGame({ targets, onWin, onMissionFail, onExit }: {
+  targets: string;
+  onWin: (symbol: string) => void;
+  /** the 미션's time ran out (App takes everyone's 선물 상자 옷 off) */
+  onMissionFail: () => void;
+  onExit: () => void;
+}) {
   const [toast, setToast] = useState("");
   const [wins, setWins] = useState(0);
   const onWinRef = useRef(onWin);
   onWinRef.current = onWin;
+  const onFailRef = useRef(onMissionFail);
+  onFailRef.current = onMissionFail;
   const goal = targets.split(",").filter((x) => x && !x.startsWith("__"));
   const goalRef = useRef(goal);
   goalRef.current = goal;
@@ -427,7 +436,8 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
       if (t - mission.start >= GIFT_MS) {
         missionRef.current = null;
         setMission(null);
-        sayRef.current("미션 실패! 30초가 지났어요");
+        onFailRef.current();
+        sayRef.current("미션 실패! 선물 상자 옷이 모두 벗겨졌어요");
       }
     }, 100);
     return () => window.clearInterval(id);
@@ -611,15 +621,18 @@ export function ClawGame({ targets, onWin, onExit }: { targets: string; onWin: (
           <button type="button" onClick={onExit}>그만하기</button>
         </div>
       </div>
-      {/* a striped awning with a scalloped edge along the machine's top, either side of the sign;
+      {/* a yellow-white-pink-white striped awning with a scalloped edge along the machine's top, either side of the sign;
           the claw's rail runs out of sight behind it, the cable coming down from under it */}
       <svg className="claw-awning" width="100%" height="78" aria-hidden="true">
         <defs>
-          <pattern id="claw-scallop" width="64" height="78" patternUnits="userSpaceOnUse">
-            <path d="M0 6H32V60A16 16 0 0 1 0 60Z" fill="#ff9ec4" />
+          {/* yellow, white, pink, white, over and over */}
+          <pattern id="claw-scallop" width="128" height="78" patternUnits="userSpaceOnUse">
+            <path d="M0 6H32V60A16 16 0 0 1 0 60Z" fill="#ffe27a" />
             <path d="M32 6H64V60A16 16 0 0 1 32 60Z" fill="#fff" />
-            <path d="M0 60A16 16 0 0 0 32 60A16 16 0 0 0 64 60" fill="none" stroke="#1f1f1f" strokeWidth="2.6" />
-            <path d="M32 9V60M0.8 9V60" stroke="#1f1f1f" strokeWidth="1.6" />
+            <path d="M64 6H96V60A16 16 0 0 1 64 60Z" fill="#ff9ec4" />
+            <path d="M96 6H128V60A16 16 0 0 1 96 60Z" fill="#fff" />
+            <path d="M0 60A16 16 0 0 0 32 60A16 16 0 0 0 64 60A16 16 0 0 0 96 60A16 16 0 0 0 128 60" fill="none" stroke="#1f1f1f" strokeWidth="2.6" />
+            <path d="M0.8 9V60M32 9V60M64 9V60M96 9V60" stroke="#1f1f1f" strokeWidth="1.6" />
           </pattern>
         </defs>
         <rect width="100%" height="78" fill="url(#claw-scallop)" />

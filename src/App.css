@@ -1313,7 +1313,7 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 .claw-top > * { pointer-events: auto; cursor: default; }
 /* the displays and buttons sit above the awning; the sign stands down on the rail */
 .claw-top > .claw-msg, .claw-top > .claw-side { margin-bottom: 78px; }
-/* the awning: pink and white stripes with a scalloped edge, hanging down to the rail */
+/* the awning: yellow, white, pink, white stripes with a scalloped edge, hanging down to the rail */
 .claw-awning { position: absolute; left: 0; top: calc(var(--top) - 77px); z-index: 1; display: block; pointer-events: none; }
 /* the sign, standing on the rail: a pastel sticker like its letters (ClawTitle) — a soft pink
    bubble with a halftone shade and a gloss, edged deep pink, then white, then a pink halo */
@@ -1499,7 +1499,7 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
   border: 3px solid var(--ink);
   border-top: 0;
   border-radius: 0 0 16px 16px;
-  box-shadow: inset 0 0 0 4px #ff9ec4, inset 0 0 0 6px #fff;
+  box-shadow: inset 0 0 0 4px #ffe27a, inset 0 0 0 6px #fff;
   pointer-events: none;
 }
 /* the corner posts stick up a little above the glass */
@@ -1509,7 +1509,7 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
   top: -10px;
   width: 8px;
   height: 14px;
-  background: #ff9ec4;
+  background: #ffe27a;
   border: 2.5px solid var(--ink);
   border-radius: 5px 5px 0 0;
 }
@@ -1583,7 +1583,7 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
   height: 26px;
   display: grid;
   place-items: center;
-  background: repeating-linear-gradient(90deg, #ff9ec4 0 13px, #fff 13px 26px);
+  background: repeating-linear-gradient(90deg, #ffe27a 0 13px, #fff 13px 26px);
   border-top: 2.5px solid var(--ink);
   border-radius: 0 0 13px 13px;
 }

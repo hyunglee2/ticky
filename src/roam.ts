@@ -282,10 +282,13 @@ export function useRoaming(moods: Record<string, MoodKey>) {
           claw.closed = clamp(1 - (claw.until - now) / CLAW.CLOSE_MS, 0, 1);
           if (now < claw.until) break;
           claw.closed = 1;
-          // anyone standing right under it? (the claw has to be over the middle of its body)
+          // anyone standing right under it? (the claw has to be over the middle of its body). In a
+          // huddle it takes one not yet caught (no 선물 상자 옷) first, then the nearest
+          const off = (p: { w: Walker; width: number }) => Math.abs(p.w.x + p.width / 2 - claw.x);
+          const caught = (p: { el: HTMLElement }) => (p.el.dataset.gift ? 1 : 0);
           const under = placed
-            .filter((p) => p.w.mode === "ground" && !p.w.commute && Math.abs(p.w.x + p.width / 2 - claw.x) < p.width * CLAW.ZONE)
-            .sort((a, b) => Math.abs(a.w.x + a.width / 2 - claw.x) - Math.abs(b.w.x + b.width / 2 - claw.x))[0];
+            .filter((p) => p.w.mode === "ground" && !p.w.commute && off(p) < p.width * CLAW.ZONE)
+            .sort((a, b) => caught(a) - caught(b) || off(a) - off(b))[0];
           if (under && Math.random() < CLAW.GRIP) {
             claw.holding = under.symbol;
             claw.grabTip = claw.tip;

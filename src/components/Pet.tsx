@@ -277,6 +277,7 @@ export function Pet({ item, quote, mood, line, pool, hint, onDelete, onHide, pin
       data-poke={poke}
       data-away={away ? "1" : undefined}
       data-night={night ? "1" : undefined}
+      data-gift={outfit?.body === "gift" ? "1" : undefined /* 인형뽑기: already caught (the claw goes for others first) */}
       onContextMenu={(e) => { e.preventDefault(); setMenu("open"); }}
       style={pinX !== undefined ? { transform: `translateX(${pinX}px)` } : undefined}
       onMouseEnter={() => setHover(true)}
