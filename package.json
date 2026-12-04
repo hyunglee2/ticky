@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "landing": "node landing/build.mjs"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.3.0",

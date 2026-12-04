@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="주식 등락률에 따라 표정이 바뀌는 캔들 캐릭터 티키가 바탕화면을 걸어 다녀요.">
+<title>ticky</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gaegu:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+  /* Layout: the whole page is one Windows desktop. The Ticky and the logo sit in the middle; desktop
+     what ticky does sits below it in small windows; and along the
+     bottom, Tickies really walk on the taskbar. White desk, ink lines like the Tickies. */
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --ink: #1f1f1f;
+    --muted: #6b6f76;
+    --line: #e7e9ee;
+    --up: #f04452;
+    --down: #3182f6;
+    --flat: #c9c1b4;
+    --up-lid: #c9303d;
+    --down-lid: #2266d0;
+    --flat-lid: #a69d8f;
+    --pink: #ffb3cf;
+    --mint: #9fdcc0;
+    --sky: #a9c8f7;
+    --yellow: #ffe27a;
+    --select: #3182f6;
+    --latin: "Fredoka", system-ui, sans-serif;
+    --body: "IBM Plex Sans KR", system-ui, sans-serif;
+    --hand: "Gaegu", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.6 var(--body); word-break: keep-all; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--select); outline-offset: 3px; border-radius: 8px; }
+  .up { color: var(--up); } .down { color: var(--down); }
+
+  .desk { position: relative; min-height: max(760px, 100dvh); overflow: hidden; background: var(--bg); }
+
+  /* top bar */
+  .top { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-block: 18px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+  .brand { display: flex; align-items: center; gap: 6px; font: 700 22px/1 var(--latin); }
+  .brand svg { width: 24px; height: 28px; overflow: visible; }
+  .get { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font: 600 15px/1 var(--body); color: #fff; background: var(--ink); border-radius: 12px; }
+  .get small { font-weight: 400; opacity: 0.7; }
+
+  /* the middle: the Ticky (tap it), the logo, one line, the button */
+  .center { position: absolute; left: 50%; top: calc((100% - 190px) / 2); translate: -50% -50%; z-index: 2; width: min(560px, calc(100% - 32px));
+    display: grid; justify-items: center; text-align: center; }
+  .hint { font: 700 22px/1 var(--hand); color: var(--muted); rotate: -4deg; margin-bottom: 6px; }
+  .hero { position: relative; display: grid; justify-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+  .hero .art svg { width: 128px; height: 149px; overflow: visible; display: block; }
+  .hero .say { font-size: 24px; }
+  .hero .tag { font-size: 14px; }
+  .mark { margin: 2px 0 0; font: 700 clamp(68px, 10vw, 104px)/0.95 var(--latin); letter-spacing: -0.02em; color: var(--up);
+    -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); }
+  .line { margin-top: 14px; font-size: 17px; color: var(--muted); }
+  .actions { margin-top: 16px; display: grid; justify-items: center; gap: 8px; }
+  .big { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; font: 600 17px/1 var(--body); color: #fff; background: var(--up);
+    border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); cursor: default; }
+  .big svg { width: 18px; height: 18px; }
+  .big small { font-weight: 500; font-size: 13px; padding: 2px 7px; background: rgba(255,255,255,0.25); border-radius: 6px; }
+  .os { font-size: 13px; color: var(--muted); }
+  .motto { margin-top: 10px; font: 700 21px/1.2 var(--hand); }
+
+  /* Tickies: drawing, a name tag under the feet, a handwritten bubble above */
+  .tk { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+  .tag { margin-top: -6px; padding: 1px 8px; font: 500 12.5px/1.4 var(--body); white-space: nowrap; background: rgba(255,255,255,0.92); border-radius: 8px; }
+  .tag b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .session { margin-left: 3px; padding: 0 4px; font-size: 10.5px; color: #fff; background: #8a8378; border-radius: 6px; vertical-align: 1px; }
+  .say { position: absolute; bottom: calc(100% - 6px); left: 50%; translate: -50% 0; z-index: 3; padding: 2px 11px 0;
+    font: 700 18px/1.3 var(--hand); white-space: nowrap; background: #fff; border: 2px solid var(--ink); border-radius: 1em 0.85em 1.08em 0.77em; }
+  .say::after { content: ""; position: absolute; left: 50%; top: 100%; width: 9px; height: 9px; margin-top: -4px; background: #fff;
+    border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
+  .say.pop { animation: pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+  @keyframes pop { from { scale: 0.4; opacity: 0; } }
+
+  /* under the desk: no window cards. Each band is a little scene of Tickies doing the thing, on the
+     same white floor and taskbar as the hero, with a handwritten heading beside it. */
+  .below { padding-bottom: 24px; }
+  .band { max-width: 1080px; margin: 0 auto; padding-block: 96px 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .band h2 { margin: 0; font: 700 clamp(34px, 4.6vw, 48px)/1.1 var(--hand); text-wrap: balance; }
+  .band .sub { margin: 12px 0 0; max-width: 34em; font-size: 16px; color: var(--muted); }
+  .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: center; }
+  .split.flip > :first-child { order: 2; }
+  .split.flip { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+  @media (max-width: 860px) { .split, .split.flip { grid-template-columns: minmax(0, 1fr); gap: 24px; } .split.flip > :first-child { order: 0; } }
+
+  /* a scene: a strip of desktop with a taskbar floor, Tickies stand on it */
+  .scene { position: relative; height: 240px; border: 2.5px solid var(--ink); border-radius: 18px; overflow: hidden; background: var(--bg); }
+  .scene .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: rgba(246, 247, 250, 0.96); border-top: 1.5px solid #dcdfe6; }
+  .scene .tk { position: absolute; left: 0; bottom: 30px; will-change: transform; }
+  .scene .tk .art svg { width: 74px; height: 86px; overflow: visible; display: block; }
+  .scene .say { font-size: 17px; }
+
+  /* mood: the nine faces in a row, tap one to hear it */
+  .moods { margin-top: 40px; overflow-x: auto; padding: 46px 0 6px; }
+  .moods ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); align-items: end; }
+  .mood { position: relative; display: grid; justify-items: center; gap: 2px; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
+  .mood .art svg { width: 78px; height: 91px; overflow: visible; display: block; transition: translate 0.15s; }
+  .mood:hover .art svg { translate: 0 -4px; }
+  .mood .say { bottom: calc(100% - 20px); }
+  .mood-l b { display: block; font: 700 21px/1.1 var(--hand); }
+  .mood-l small { font: 500 12.5px var(--latin); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .meter { height: 10px; border-radius: 99px; border: 2px solid var(--ink);
+    background: linear-gradient(90deg, var(--up), #ffa3ab 33%, var(--flat) 50%, #a9cbfb 67%, var(--down)); }
+  .moods-in { min-width: 880px; display: grid; }
+  .moods-in .meter { order: 2; margin: 4px 0 0; }
+  .moods-in .labels { order: 3; display: grid; grid-template-columns: repeat(9, 1fr); margin-top: 10px; text-align: center; }
+  .siren { margin-top: 18px; font-size: 15px; color: var(--muted); }
+  .siren b { color: var(--ink); font-weight: 600; }
+
+  /* games: the two live demos, bigger, no window around them */
+  .games { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .game { display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .game h3 { margin: 4px 0 0; font: 700 28px/1.1 var(--hand); }
+  .game p { margin: 0; color: var(--muted); }
+  .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  kbd { font: 600 12px var(--latin); padding: 1px 7px; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 2px 0 var(--ink); }
+  @media (max-width: 860px) { .games { grid-template-columns: minmax(0, 1fr); } }
+
+  /* 출근 · 퇴근: the switch, and the price list that's left when they go home */
+  .switch { display: inline-flex; margin-top: 22px; padding: 4px; border: 2.5px solid var(--ink); border-radius: 99px; background: #fff; }
+  .switch button { padding: 8px 18px; font: 600 15px/1 var(--body); background: none; border: 0; border-radius: 99px; cursor: pointer; }
+  .switch button[aria-pressed="true"] { color: #fff; background: var(--ink); }
+  .prices { position: absolute; right: 12px; bottom: 40px; display: grid; gap: 4px; justify-items: end; transition: opacity 0.3s; }
+  .prices span { padding: 1px 8px; font: 500 12.5px/1.45 var(--body); background: rgba(255,255,255,0.95); border: 1px solid var(--line); border-radius: 8px; white-space: nowrap; }
+  .prices b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .scene[data-mode="on"] .prices { opacity: 0; }
+  .scene .tk.poof { opacity: 0; scale: 0.6; transition: opacity 0.35s, scale 0.35s; }
+  .scene .tk { transition: opacity 0.35s, scale 0.35s; transform-origin: 50% 100%; }
+
+  /* settings, as plain lines */
+  .knobs { margin: 36px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+  .knobs div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 14px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+  .knobs dt { font-weight: 600; } .knobs dd { margin: 0; color: var(--muted); }
+  @media (max-width: 760px) { .knobs { grid-template-columns: minmax(0, 1fr); } .knobs div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+  /* the end: once more, the button */
+  .end { margin-top: 110px; padding-block: 64px 56px; text-align: center; border-top: 2.5px solid var(--ink); display: grid; justify-items: center; gap: 14px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .end h2 { margin: 0; font: 700 clamp(34px, 4.6vw, 48px)/1.1 var(--hand); }
+  .end .one { margin-top: 56px; }
+  .end .one svg { width: 96px; height: 112px; overflow: visible; display: block; }
+  .end .one .say { font-size: 20px; bottom: calc(100% - 16px); }
+  .end .fine { margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+  .stage { position: relative; height: 210px; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }
+  .stage .tk { position: absolute; left: 0; bottom: 6px; will-change: transform; }
+  .stage .tk .art svg { width: 58px; height: 68px; overflow: visible; display: block; }
+  .stage .tk .art svg > ellipse:first-child { display: none; }
+  /* 인형뽑기: the awning, the cable and the app's pastel claw, the 출구 box */
+  .stage.claw { background: linear-gradient(180deg, #fff3f8, #ffdcea); }
+  .stage.claw::before { content: ""; position: absolute; inset: 0 0 auto; height: 26px; z-index: 3; border-bottom: 2px solid var(--ink);
+    background: repeating-linear-gradient(90deg, var(--yellow) 0 22px, #fff 22px 44px, #ff9ec4 44px 66px, #fff 66px 88px); }
+  .stage .cable { position: absolute; top: 20px; left: 0; width: 3px; height: 40px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; z-index: 2; }
+  .stage .claw-head { position: absolute; top: 0; left: 0; width: 48px; height: 48px; margin-left: -24px; overflow: visible; z-index: 2; --close: 0; }
+  .claw-spring ellipse { fill: #ffb3d1; stroke: var(--ink); stroke-width: 2; }
+  .claw-dome { fill: #ff8ec0; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  .claw-base { fill: #fff; stroke: var(--ink); stroke-width: 2.4; }
+  .prong path { fill: #fff; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  .prong-l { transform-origin: 20px 33px; transform: rotate(calc(22deg - var(--close) * 30deg)); }
+  .prong-r { transform-origin: 40px 33px; transform: rotate(calc(-22deg + var(--close) * 30deg)); }
+  .stage .exit { position: absolute; right: 12px; bottom: 0; width: 76px; height: 60px; z-index: 2; border: 2px solid var(--ink); border-bottom: 0; border-radius: 9px 9px 0 0;
+    background: repeating-linear-gradient(90deg, var(--yellow) 0 9px, #fff 9px 18px); }
+  .stage .exit b { position: absolute; top: -13px; left: 50%; translate: -50% 0; padding: 0 9px; font: 700 15px/1.4 var(--body); color: #fff; background: #ff6fa8; border: 2px solid var(--ink); border-radius: 8px; white-space: nowrap; }
+  .stage .badge { position: absolute; top: 34px; left: 10px; z-index: 3; padding: 1px 9px; font: 700 13px/1.5 var(--body); color: #c2255c; background: #fff; border: 2px solid #c2255c; border-radius: 99px; font-variant-numeric: tabular-nums; }
+  .stage .tk.held .art svg > g, .stage .tk.fall .art svg > g { animation: none; }
+  /* 티키 달리기: the app's ground, candles rushing in, a Ticky that jumps them */
+  .stage.run { background: linear-gradient(180deg, #fff, #f5f8ff); cursor: pointer; touch-action: manipulation; }
+  .stage.run .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; border-top: 2.5px solid var(--ink);
+    background: repeating-linear-gradient(90deg, var(--yellow) 0 20px, #fff 20px 40px) 0 5px / 100% 5px no-repeat, #fffaf2; }
+  .stage.run .runner { left: 14%; bottom: 20px; --step: 0.22s; --half: 7px; }
+  .stage.run .runner .art svg { width: 62px; height: 72px; }
+  .stage.run .c { position: absolute; bottom: 22px; overflow: visible; }
+  .stage.run .score { position: absolute; top: 10px; right: 14px; font: 700 24px/1 var(--latin); color: var(--up); font-variant-numeric: tabular-nums; }
+  .stage.run .try { position: absolute; top: 12px; left: 14px; font: 700 18px/1 var(--hand); color: var(--muted); }
+  .stage.run .over { position: absolute; left: 50%; top: 42%; translate: -50% -50%; padding: 4px 16px 2px; font: 700 24px/1.3 var(--hand); background: #fff; border: 2px solid var(--ink); border-radius: 12px; }
+  @media (prefers-reduced-motion: reduce) { .stage.run .try { display: none; } }
+  .knobs { margin: 0; display: grid; }
+  .knobs div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 12px; padding-block: 9px; border-bottom: 1px solid var(--line); }
+  .knobs div:last-child { border-bottom: 0; }
+  .knobs dt { font-weight: 600; } .knobs dd { margin: 0; color: var(--muted); }
+  .feed { display: grid; gap: 6px; font-size: 14px; }
+  .feed div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px dashed var(--line); }
+  .feed span:last-child { color: var(--muted); text-align: right; }
+
+  /* the street: Tickies walking on the taskbar */
+  .street { position: absolute; left: 0; right: 0; bottom: 48px; height: 160px; z-index: 4; pointer-events: none; }
+  .walker { position: absolute; left: 0; bottom: 0; pointer-events: auto; cursor: pointer; will-change: transform; }
+  .walker .art svg { width: 84px; height: 98px; overflow: visible; display: block; }
+  .walker .art { transition: scale 0.15s; }
+  .walker[data-dir="-1"] .art, .stage .tk[data-dir="-1"] .art { scale: -1 1; }
+  /* writing on an outfit (존버 머리띠) flips back so it still reads the right way round */
+  .walker[data-dir="-1"] .art .readable { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }
+  /* walking, as in the app: a 4-beat cycle. --step is one cycle, --half half a stride (SVG units),
+     set from the ground speed so the planted foot moves back as fast as the Ticky moves on */
+  [data-walking="1"] .art svg > g { animation: none; }
+  [data-walking="1"] .foot { animation: foot var(--step, 0.45s) linear infinite; }
+  [data-walking="1"] .foot-r { animation-delay: calc(var(--step, 0.45s) / -2); }
+  [data-walking="1"] .upper { animation: stride var(--step, 0.45s) ease-in-out infinite; transform-origin: 60px 124px; }
+  [data-walking="1"] .wick { animation: trail var(--step, 0.45s) ease-in-out infinite; transform-box: fill-box; transform-origin: 20% 100%; }
+  @keyframes foot {
+    0%   { transform: translate(var(--half, 3px), 0); }
+    50%  { transform: translate(calc(var(--half, 3px) * -1), 0); }
+    62%  { transform: translate(calc(var(--half, 3px) * -0.7), -4px); }
+    88%  { transform: translate(calc(var(--half, 3px) * 0.7), -4px); }
+    100% { transform: translate(var(--half, 3px), 0); }
+  }
+  @keyframes stride { 0%, 50%, 100% { transform: translateY(0) rotate(3deg); } 25%, 75% { transform: translateY(-2.5px) rotate(4.5deg); } }
+  @keyframes trail { 0%, 50%, 100% { transform: rotate(-9deg); } 25%, 75% { transform: rotate(-3deg); } }
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 5; display: flex; align-items: center; gap: 10px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: rgba(246, 247, 250, 0.96); border-top: 1.5px solid #dcdfe6; font-size: 12px; color: #4a4f57; }
+  .taskbar .apps { display: flex; gap: 6px; margin: 0 auto; }
+  .taskbar .apps i { width: 28px; height: 28px; border-radius: 7px; background: #e4e7ee; }
+  .taskbar .apps i.start { background: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 4px; }
+  .taskbar .apps i.start::before, .taskbar .apps i.start::after { content: ""; background: var(--down); border-radius: 2px; }
+  .taskbar .apps i.start { background-image: linear-gradient(var(--down), var(--down)), linear-gradient(var(--down), var(--down)); background-size: 9px 9px; background-repeat: no-repeat; background-position: 4px 15px, 15px 15px; }
+  .taskbar .tray { display: flex; align-items: center; gap: 10px; }
+  .taskbar .tray svg { width: 20px; height: 24px; overflow: visible; }
+  .taskbar .clock { text-align: right; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .note { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 12px; z-index: 6; font-size: 12px; color: var(--muted); }
+
+  /* phones: the desk becomes a column; windows open as sheets */
+  @media (max-width: 900px) {
+    .desk { min-height: 0; padding-bottom: 230px; }
+    .center { position: relative; left: auto; top: auto; translate: none; margin: 12px auto 0; }
+    .note { display: none; }
+  }
+
+  /* the Tickies' own motion, from the app */
+  .hop   { animation: hop 0.9s cubic-bezier(.3,0,.4,1) infinite; transform-origin: 60px 132px; }
+  .bob   { animation: bob 1.6s ease-in-out infinite; transform-origin: 60px 132px; }
+  .idle  { animation: breathe 3.2s ease-in-out infinite; transform-origin: 60px 132px; }
+  .sway  { animation: sway 3.6s ease-in-out infinite; transform-origin: 60px 132px; }
+  .melt  { animation: melt 2.8s ease-in-out infinite; transform-origin: 60px 132px; }
+  .shake { animation: shake 0.12s linear infinite; transform-origin: 60px 132px; }
+  g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fill-box; transform-origin: center; }
+  .puff  { animation: puff 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .puff.p2 { animation-delay: .8s; } .puff.p3 { animation-delay: 1.6s; }
+  @keyframes hop { 0%, 100% { transform: translateY(0) scale(1.06, 0.92); } 15% { transform: translateY(0) scale(0.94, 1.08); } 45% { transform: translateY(-26px) scale(0.97, 1.04); } 75% { transform: translateY(0) scale(1.08, 0.9); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 0.97); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(2deg); } }
+  @keyframes melt { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.04, 0.95); } }
+  @keyframes shake { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-1.2px, 0.6px) rotate(-1deg); } 50% { transform: translate(1px, -0.6px) rotate(1deg); } 75% { transform: translate(-0.6px, -0.8px) rotate(-0.5deg); } 100% { transform: translate(0.8px, 0.6px) rotate(0.6deg); } }
+  @keyframes spark { from { transform: scale(0.8) rotate(0); } to { transform: scale(1.25) rotate(20deg); } }
+  @keyframes puff { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 25% { opacity: .75; } 100% { opacity: 0; transform: translateY(-14px) scale(1.2); } }
+  @media (prefers-reduced-motion: reduce) { .hop, .bob, .idle, .sway, .melt, .shake, g.spark, .puff, .jumper, .say.pop, .foot, .upper, .wick { animation: none !important; } }
+</style>
+
+<main class="desk" id="desk">
+  <header class="top">
+    <span class="brand">{{boom}}ticky</span>
+    <span class="get">Windows용 받기 <small>곧 공개</small></span>
+  </header>
+
+  <!-- the middle -->
+  <div class="center">
+    <span class="hint" aria-hidden="true">↓ 눌러 봐</span>
+    <button class="hero" type="button" id="hero" aria-label="티키 표정 바꾸기">
+      <span class="tk"><span class="say pop" id="hero-say">폼 미쳤다</span><span class="art" id="hero-art">{{cheer}}</span><span class="tag" id="hero-tag">내 종목 <b class="up">+6.8%</b></span></span>
+    </button>
+    <h1 class="mark">ticky</h1>
+    <p class="line">관심 종목이 캔들 티키가 되어 화면 아래를 걸어 다녀요.</p>
+    <div class="actions">
+      <span class="big" role="note"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기 <small>곧 공개</small></span>
+      <span class="os">Windows 10 · 11 · 무료</span>
+    </div>
+    <p class="motto">일하는 척하면서 장 보기, 티키가 대신 걸어 줄게</p>
+  </div>
+
+  <!-- Tickies on the taskbar -->
+  <div class="street" id="street" aria-hidden="true">
+    <div class="walker" data-mood="melt" data-speed="0"><span class="tk"><span class="art">{{w1}}</span><span class="tag">SOXL <b class="down">−7.23%</b><span class="session">장전</span></span></span></div>
+    <div class="walker" data-mood="calm" data-speed="44"><span class="tk"><span class="art">{{w2}}</span><span class="tag">SK하이닉스 <b class="up">+0.40%</b></span></span></div>
+    <div class="walker" data-mood="sulky" data-speed="34"><span class="tk"><span class="art">{{w3}}</span><span class="tag">TSLA <b class="down">−1.02%</b><span class="session">장전</span></span></span></div>
+    <div class="walker" data-mood="sulky" data-speed="34"><span class="tk"><span class="art">{{w4}}</span><span class="tag">GGLL <b class="down">−0.57%</b><span class="session">장전</span></span></span></div>
+    <div class="walker" data-mood="good" data-speed="52"><span class="tk"><span class="art">{{w5}}</span><span class="tag">KODEX 200 <b class="up">+1.25%</b></span></span></div>
+  </div>
+  <div class="taskbar" aria-hidden="true">
+    <div class="apps"><i class="start"></i><i></i><i></i><i></i></div>
+    <div class="tray">{{good}}<span class="clock" id="clock">오후 2:47<br>2026-12-02</span></div>
+  </div>
+</main>
+
+<div class="below">
+  <section class="band" aria-labelledby="h-moods">
+    <h2 id="h-moods">오늘 등락률이 그대로 표정이 돼요</h2>
+    <p class="sub">많이 오를수록 키가 크고 들썩이고, 많이 내리면 녹아내리거나 펑 터져요. 눌러 보면 한마디씩 해요.</p>
+    <div class="moods">
+      <div class="moods-in">
+        <ol>
+          <li><button class="mood" type="button" data-line="미쳐따"><span class="art">{{boom}}</span></button></li>
+          <li><button class="mood" type="button" data-line="폼 미쳤다"><span class="art">{{cheer}}</span></button></li>
+          <li><button class="mood" type="button" data-line="가즈아"><span class="art">{{happy}}</span></button></li>
+          <li><button class="mood" type="button" data-line="그린그린"><span class="art">{{good}}</span></button></li>
+          <li><button class="mood" type="button" data-line="노잼"><span class="art">{{calm}}</span></button></li>
+          <li><button class="mood" type="button" data-line="ㄱㅊㄱㅊ"><span class="art">{{sulky}}</span></button></li>
+          <li><button class="mood" type="button" data-line="레드레드"><span class="art">{{sad}}</span></button></li>
+          <li><button class="mood" type="button" data-line="바닥이 어디야"><span class="art">{{melt}}</span></button></li>
+          <li><button class="mood" type="button" data-line="환불해줘;;"><span class="art">{{blast}}</span></button></li>
+        </ol>
+        <div class="meter" aria-hidden="true"></div>
+        <div class="labels">
+          <div class="mood-l"><b class="ml">폭등</b><small>+10%~</small></div>
+          <div class="mood-l"><b class="ml">환호</b><small>+5~10%</small></div>
+          <div class="mood-l"><b class="ml">신남</b><small>+2~5%</small></div>
+          <div class="mood-l"><b class="ml">기분 좋음</b><small>+0.5~2%</small></div>
+          <div class="mood-l"><b class="ml">평온</b><small>±0.5%</small></div>
+          <div class="mood-l"><b class="ml">시무룩</b><small>−0.5~2%</small></div>
+          <div class="mood-l"><b class="ml">울상</b><small>−2~5%</small></div>
+          <div class="mood-l"><b class="ml">대성통곡</b><small>−5~10%</small></div>
+          <div class="mood-l"><b class="ml">폭락</b><small>~−10%</small></div>
+        </div>
+      </div>
+    </div>
+    <p class="siren"><b>5분 안에 3% 넘게</b> 움직이면 사이렌을 들고 비상을 외쳐요.</p>
+  </section>
+
+  <section class="band split" aria-labelledby="h-talk">
+    <div>
+      <h2 id="h-talk">같은 업종끼리 마주치면 수다를 떨어요</h2>
+      <p class="sub">반도체, 2차전지, 바이오, 방산까지 14개 업종을 알아요. 주말과 휴장일엔 느긋하게 걸으면서 다음 주 얘기를 해요.</p>
+    </div>
+    <div class="scene" id="talk" aria-label="반도체 티키 둘이 마주쳐 이야기하는 장면">
+      <span class="tk" data-k="a"><span class="art">{{sad}}</span><span class="tag">SK하이닉스 <b class="down">−2.90%</b></span></span>
+      <span class="tk" data-k="b"><span class="art">{{sulky}}</span><span class="tag">삼성전자 <b class="down">−1.06%</b></span></span>
+      <i class="bar"></i>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="h-games">
+    <h2 id="h-games">장이 지루할 땐 한 판</h2>
+    <p class="sub">로고 메뉴에서 바로 시작해요. 키보드만 있으면 돼요.</p>
+    <div class="games">
+      <div class="game">
+        <div class="stage claw" id="claw-demo" aria-hidden="true">
+        <i class="cable"></i>
+        <svg class="claw-head" viewBox="0 0 60 60">
+          <g class="prong prong-l"><path d="M19 32C9 38 6 48 12 56C13.5 58.5 17 57.5 16.5 55C13 48 14.5 41 23 36Z"/></g>
+          <g class="prong prong-r"><path d="M41 32C51 38 54 48 48 56C46.5 58.5 43 57.5 43.5 55C47 48 45.5 41 37 36Z"/></g>
+          <g class="claw-spring"><ellipse cx="30" cy="5" rx="7" ry="2.8"/><ellipse cx="30" cy="10" rx="8" ry="3"/><ellipse cx="30" cy="15" rx="9" ry="3.2"/></g>
+          <path class="claw-dome" d="M13 31C13 22 20.5 17 30 17C39.5 17 47 22 47 31Z"/>
+          <rect class="claw-base" x="12" y="29" width="36" height="7" rx="3.5"/>
+          <ellipse cx="23" cy="23" rx="4.5" ry="2.2" fill="#fff" opacity="0.85"/>
+        </svg>
+        <span class="badge" id="claw-count">선물 0/3</span>
+        <div class="exit"><b>출구</b></div>
+      </div>
+        <h3>인형뽑기</h3>
+        <p>걸어 다니는 티키를 뽑아 출구에 넣으면 30초 동안 선물 상자 옷을 입어요. 첫 티키를 넣고 30초 안에 다섯 명을 다 넣으면 미션 성공. 진짜 기계처럼 올라가다 놓치기도 해요.</p>
+        <p class="keys"><kbd>←</kbd><kbd>→</kbd> 옮기기 <kbd>SPACE</kbd> 뽑기</p>
+      </div>
+      <div class="game">
+        <div class="stage run" id="run-demo" tabindex="0" role="button" aria-label="티키 달리기 데모, 누르면 점프">
+        <span class="score" id="run-score">+0%</span>
+        <span class="try">눌러서 점프</span>
+        <div class="ground"></div>
+        <div class="runner tk" data-walking="1"><span class="art">{{cheer}}</span></div>
+        <div class="over" id="run-over" hidden>물렸다...</div>
+      </div>
+        <h3>티키 달리기</h3>
+        <p>다가오는 빨강·파랑 캔들을 뛰어넘어요. 오래 버틸수록 빨라지고, 달린 만큼 수익률이 올라요. 부딪히면 "물렸다..."</p>
+        <p class="keys"><kbd>SPACE</kbd> 점프 <kbd>ESC</kbd> 그만하기</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band split flip" aria-labelledby="h-mode">
+    <div>
+      <h2 id="h-mode">출근시키거나, 퇴근시키거나</h2>
+      <p class="sub">티키가 돌아다니는 게 신경 쓰이면 퇴근시켜요. 한 명씩 사라지고 오른쪽 아래에 시세만 남아요. 국내는 7초, 미국은 15초마다 새로 받아요.</p>
+      <div class="switch" role="group" aria-label="출근 퇴근 바꾸기">
+        <button type="button" data-mode="on" aria-pressed="true">티키 출근</button>
+        <button type="button" data-mode="off" aria-pressed="false">티키 퇴근</button>
+      </div>
+    </div>
+    <div class="scene" id="mode" data-mode="on" aria-label="티키 출근과 퇴근 화면">
+      <span class="tk" data-speed="44"><span class="art">{{w2}}</span><span class="tag">SK하이닉스 <b class="up">+0.40%</b></span></span>
+      <span class="tk" data-speed="34"><span class="art">{{w4}}</span><span class="tag">GGLL <b class="down">−0.57%</b></span></span>
+      <span class="tk" data-speed="52"><span class="art">{{w5}}</span><span class="tag">KODEX 200 <b class="up">+1.25%</b></span></span>
+      <div class="prices"><span>SK하이닉스 <b class="up">+0.40%</b></span><span>GGLL <b class="down">−0.57%</b></span><span>KODEX 200 <b class="up">+1.25%</b></span></div>
+      <i class="bar"></i>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="h-set">
+    <h2 id="h-set">내 화면에 맞게</h2>
+    <dl class="knobs">
+      <div><dt>크기 · 투명도</dt><dd>티키와 시세를 따로, 퇴근했을 땐 시세 목록만 따로</dd></div>
+      <div><dt>관심 종목</dt><dd>이름이나 티커로 검색해서 20개까지, 화면엔 5개까지</dd></div>
+      <div><dt>모니터</dt><dd>로고를 다른 모니터로 끌어 놓으면 이사 가요</dd></div>
+      <div><dt>전체 화면</dt><dd>영상이나 게임을 켜면 알아서 비켜요</dd></div>
+      <div><dt>장 마감</dt><dd>장이 끝나면 잠들고, 장전·장후에 깰지 고를 수 있어요</dd></div>
+      <div><dt>자동 시작</dt><dd>Windows를 켜면 티키도 출근해요</dd></div>
+      <div><dt>주간거래</dt><dd>한국 낮 시간 미국 주식은 내 앱키로 받아요. 앱키는 Windows 자격 증명에만 보관해요</dd></div>
+      <div><dt>휴장일</dt><dd>주말과 휴장일엔 깜짝 반응을 끄고 쉬어요</dd></div>
+    </dl>
+  </section>
+
+  <div class="end">
+    <div class="one tk" aria-hidden="true"><span class="say">존버는 승리한다</span><span class="art">{{endtk}}</span></div>
+    <span class="big" role="note"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기 <small>곧 공개</small></span>
+    <span class="os">Windows 10 · 11 · 무료</span>
+    <p class="fine">티키의 말은 혼잣말이에요. 투자 조언이 아니에요.</p>
+  </div>
+</div>
+
+<template id="tpl-moods">
+  <div data-k="boom">{{boom}}</div><div data-k="cheer">{{cheer}}</div><div data-k="happy">{{happy}}</div>
+  <div data-k="good">{{good}}</div><div data-k="calm">{{calm}}</div><div data-k="sulky">{{sulky}}</div>
+  <div data-k="sad">{{sad}}</div><div data-k="melt">{{melt}}</div><div data-k="blast">{{blast}}</div>
+  <div data-k="gift">{{gift}}</div><div data-k="dizzy">{{dizzy}}</div>
+</template>
+
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const narrow = () => innerWidth <= 900;
+  const desk = document.getElementById("desk");
+
+  // the Ticky in the middle: each tap moves today's change one band, and its face follows
+  const MOODS = [
+    ["boom", "+12.4%", "미쳐따"], ["cheer", "+6.8%", "폼 미쳤다"], ["happy", "+3.1%", "가즈아"],
+    ["good", "+1.2%", "그린그린"], ["calm", "+0.1%", "노잼"], ["sulky", "−1.3%", "ㄱㅊㄱㅊ"],
+    ["sad", "−3.4%", "레드레드"], ["melt", "−7.2%", "바닥이 어디야"], ["blast", "−11.6%", "환불해줘;;"],
+  ];
+  const art = {};
+  document.querySelectorAll("#tpl-moods").forEach((t) => t.content.querySelectorAll("[data-k]").forEach((d) => (art[d.dataset.k] = d.innerHTML)));
+  let mi = 1, step = 1;
+  const heroArt = document.getElementById("hero-art"), heroSay = document.getElementById("hero-say"), heroTag = document.getElementById("hero-tag");
+  document.getElementById("hero").addEventListener("click", () => {
+    if (mi + step < 0 || mi + step >= MOODS.length) step = -step;
+    mi += step;
+    const [k, pct, line] = MOODS[mi];
+    heroArt.innerHTML = art[k];
+    heroSay.textContent = line;
+    heroSay.classList.remove("pop"); void heroSay.offsetWidth; heroSay.classList.add("pop");
+    const tone = pct.startsWith("+") && k !== "calm" ? "up" : pct.startsWith("−") ? "down" : "";
+    heroTag.innerHTML = `내 종목 <b class="${tone}">${pct}</b>`;
+  });
+
+  // the clock on the taskbar
+  const clock = document.getElementById("clock");
+  const tickClock = () => {
+    const n = new Date();
+    const t = n.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+    const d = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    clock.innerHTML = `${t}<br>${d}`;
+  };
+  tickClock(); setInterval(tickClock, 20000);
+
+  // the street: Tickies wander along the taskbar, stop now and then, mutter, and react when poked
+  const LINES = {
+    melt: ["바닥이 어디야", "녹는다..."], good: ["그린그린", "히히 재밌당", "나쁘지 않네"],
+    calm: ["노잼", "오늘도 제자리", "흠"], sulky: ["ㄱㅊㄱㅊ", "아직 안 끝났어", "하..."],
+  };
+  const POKE = ["콕!", "왜 찔러", "앗", "간지러워"];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const street = document.getElementById("street");
+  const walkers = [...street.querySelectorAll(".walker")].map((el, i) => ({
+    el, mood: el.dataset.mood, speed: +el.dataset.speed, dir: i % 2 ? -1 : 1,
+    x: 0, rest: 0, sayT: 0, bubble: null,
+  }));
+  const place = () => {
+    const w = street.clientWidth;
+    walkers.forEach((k, i) => { k.x = (w - 100) * (0.04 + i * 0.22) + Math.random() * 40; });
+  };
+  place();
+  const UNITS_TO_PX = 84 / 120; // the drawing here is 84px wide for 120 SVG units
+  for (const k of walkers) {
+    if (!k.speed) continue; // 대성통곡: it melts on the spot, as in the app
+    const step = Math.min(0.8, Math.max(0.25, 0.45 * Math.sqrt(22 / k.speed)));
+    const stride = (k.speed * step) / 2 / UNITS_TO_PX;
+    k.el.style.setProperty("--step", step.toFixed(3) + "s");
+    k.el.style.setProperty("--half", (stride / 2).toFixed(2) + "px");
+  }
+  const say = (k, text, ms) => {
+    if (!k.bubble) { k.bubble = document.createElement("span"); k.bubble.className = "say"; k.el.querySelector(".tk").prepend(k.bubble); }
+    k.bubble.textContent = text;
+    k.bubble.hidden = false;
+    k.bubble.classList.remove("pop"); void k.bubble.offsetWidth; k.bubble.classList.add("pop");
+    k.sayT = ms;
+  };
+  walkers.forEach((k) => k.el.addEventListener("click", () => { k.rest = 1200; say(k, pick(POKE), 1400); }));
+  let last = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const w = street.clientWidth;
+    for (const k of walkers) {
+      if (k.sayT > 0) { k.sayT -= dt * 1000; if (k.sayT <= 0 && k.bubble) k.bubble.hidden = true; }
+      if (k.rest > 0) { k.rest -= dt * 1000; }
+      else if (!reduce) {
+        k.x += k.dir * k.speed * dt;
+        if (k.x < 10) { k.x = 10; k.dir = 1; }
+        if (k.x > w - 100) { k.x = w - 100; k.dir = -1; }
+        if (Math.random() < dt * 0.25) {
+          k.rest = 1500 + Math.random() * 2500;
+          if (Math.random() < 0.7) say(k, pick(LINES[k.mood]), 2400);
+          if (Math.random() < 0.4) k.dir = -k.dir;
+        }
+      }
+      k.el.dataset.dir = k.dir;
+      k.el.dataset.walking = k.rest > 0 || reduce || !k.speed ? "0" : "1";
+      k.el.style.transform = `translateX(${k.x}px)`;
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  addEventListener("resize", () => { const w = street.clientWidth; walkers.forEach((k) => (k.x = Math.min(k.x, w - 100))); });
+})();
+</script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const art = {};
+  document.getElementById("tpl-moods").content.querySelectorAll("[data-k]").forEach((d) => (art[d.dataset.k] = d.innerHTML));
+  const visible = new Set();
+  const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target))));
+  const S = 58, HEAD = 48;                 // a Ticky here is 58px wide; its head is 48px above its feet
+  const UNITS = S / 120;
+  const stepFor = (el, speed) => {         // the app's walk: step time and stride from the ground speed
+    const step = Math.min(0.8, Math.max(0.25, 0.45 * Math.sqrt(22 / speed)));
+    el.style.setProperty("--step", step.toFixed(3) + "s");
+    el.style.setProperty("--half", ((speed * step) / 4 / UNITS).toFixed(2) + "px");
+  };
+
+  /* 인형뽑기: the claw goes for a Ticky without a gift first, sometimes drops it on the way up, and
+     puts it in the 출구; out it comes in a gift box. Once all three wear one, the gifts come off. */
+  const cs = document.getElementById("claw-demo");
+  const cable = cs.querySelector(".cable"), head = cs.querySelector(".claw-head"), badge = document.getElementById("claw-count");
+  const REST = 70;                         // where the claw's tip waits, px from the top
+  const kids = [["calm", 44], ["sulky", 34], ["happy", 60]].map(([mood, speed], i) => {
+    const el = document.createElement("div");
+    el.className = "tk";
+    el.innerHTML = '<span class="art">' + art[mood] + "</span>";
+    cs.insertBefore(el, cs.querySelector(".exit"));
+    stepFor(el, speed);
+    return { el, mood, speed, x: 30 + i * 90, y: 0, vy: 0, dir: i % 2 ? -1 : 1, state: "walk", gift: false, rest: 0, out: 0 };
+  });
+  let W = cs.clientWidth, H = cs.clientHeight;
+  const claw = { x: W * 0.35, tip: REST, close: 0, phase: "idle", t: 0.8, target: null, slipAt: -1, next: "back" };
+  const exitLeft = () => W - 12 - 76;
+  const floorMax = () => exitLeft() - S - 6;
+  const dress = (k, gift) => { k.gift = gift; k.el.querySelector(".art").innerHTML = art[gift ? "gift" : k.mood]; };
+  const count = () => { badge.textContent = "선물 " + kids.filter((q) => q.gift).length + "/3"; };
+
+  const claws = (dt) => {
+    W = cs.clientWidth; H = cs.clientHeight;
+    const grab = H - 6 - HEAD + 4;         // the tip's depth when it reaches a head
+    const frozen = claw.phase === "drop" || claw.phase === "close";
+    for (const k of kids) {
+      if (k.state === "walk") {
+        if (k.rest > 0) k.rest -= dt;
+        else if (!frozen) {
+          k.x += k.dir * k.speed * dt;
+          if (k.x < 8) { k.x = 8; k.dir = 1; }
+          if (k.x > floorMax()) { k.x = floorMax(); k.dir = -1; }
+          if (Math.random() < dt * 0.3) { k.rest = 0.6 + Math.random() * 1.2; if (Math.random() < 0.4) k.dir = -k.dir; }
+        }
+      } else if (k.state === "fall") {
+        k.vy += 1500 * dt; k.y -= k.vy * dt;
+        const inExit = k.x + S / 2 > exitLeft();
+        if (inExit && k.y < 40) { k.state = "gone"; k.out = 0.8; k.el.hidden = true; }
+        else if (k.y <= 0) { k.y = 0; k.vy = 0; k.state = "walk"; k.rest = 0.5; }
+      } else if (k.state === "gone") {
+        k.out -= dt;
+        if (k.out <= 0) { dress(k, true); count(); k.state = "walk"; k.el.hidden = false; k.x = floorMax(); k.y = 0; k.dir = -1; k.rest = 0.3; }
+      }
+    }
+    const t = claw.target;
+    switch (claw.phase) {
+      case "idle":
+        claw.t -= dt;
+        if (claw.t <= 0) {
+          if (kids.every((k) => k.gift && k.state === "walk")) { kids.forEach((k) => dress(k, false)); count(); claw.t = 1.2; break; }
+          const free = kids.filter((k) => k.state === "walk");
+          const fresh = free.filter((k) => !k.gift);
+          const pool = fresh.length ? fresh : free;
+          if (!pool.length) { claw.t = 0.5; break; }
+          claw.target = pool.sort((a, b) => Math.abs(a.x + S / 2 - claw.x) - Math.abs(b.x + S / 2 - claw.x))[0];
+          claw.phase = "move";
+        }
+        break;
+      case "move": {
+        if (t.state !== "walk") { claw.phase = "idle"; claw.t = 0.3; break; }
+        const d = t.x + S / 2 - claw.x;
+        claw.x += Math.sign(d) * Math.min(Math.abs(d), 170 * dt);
+        if (Math.abs(d) < 1.5) claw.phase = "drop";
+        break;
+      }
+      case "drop":
+        claw.tip = Math.min(grab, claw.tip + 150 * dt);
+        if (claw.tip >= grab) claw.phase = "close";
+        break;
+      case "close":
+        claw.close = Math.min(1, claw.close + dt / 0.25);
+        if (claw.close >= 1) {
+          // like a real machine: now and then the grip slips on the way up
+          claw.slipAt = Math.random() < 0.3 ? REST + 10 + Math.random() * (grab - REST - 20) : -1;
+          t.state = "held"; t.el.classList.add("held"); claw.phase = "lift";
+        }
+        break;
+      case "lift":
+        claw.tip = Math.max(REST, claw.tip - 95 * dt);
+        if (claw.slipAt > 0 && claw.tip <= claw.slipAt) { t.state = "fall"; t.vy = 0; claw.slipAt = -1; claw.phase = "open"; claw.next = "back"; }
+        else if (claw.tip <= REST) claw.phase = "carry";
+        break;
+      case "carry": {
+        const d = W - 12 - 38 - claw.x;
+        claw.x += Math.sign(d) * Math.min(Math.abs(d), 130 * dt);
+        if (Math.abs(d) < 1) { t.state = "fall"; t.vy = 0; claw.phase = "open"; claw.next = "back"; }
+        break;
+      }
+      case "open":
+        claw.close = Math.max(0, claw.close - dt / 0.25);
+        if (claw.close <= 0) claw.phase = claw.next;
+        break;
+      case "back": {
+        claw.tip = Math.max(REST, claw.tip - 95 * dt);
+        const d = W * 0.35 - claw.x;
+        claw.x += Math.sign(d) * Math.min(Math.abs(d), 150 * dt);
+        if (Math.abs(d) < 1 && claw.tip <= REST) { claw.phase = "idle"; claw.t = 0.6; claw.target = null; }
+        break;
+      }
+    }
+    if (t && t.state === "held") { t.x = claw.x - S / 2; t.y = grab - claw.tip; }
+    for (const k of kids) {
+      if (k.state !== "held") k.el.classList.remove("held");
+      k.el.classList.toggle("fall", k.state === "fall");
+      k.el.dataset.walking = k.state === "walk" && k.rest <= 0 && !frozen ? "1" : "0";
+      k.el.dataset.dir = k.dir;
+      k.el.style.transform = "translate(" + k.x.toFixed(1) + "px," + (-k.y).toFixed(1) + "px)";
+    }
+    head.style.transform = "translate(" + claw.x.toFixed(1) + "px," + (claw.tip - 46).toFixed(1) + "px)";
+    head.style.setProperty("--close", claw.close.toFixed(3));
+    cable.style.transform = "translateX(" + claw.x.toFixed(1) + "px)";
+    cable.style.height = Math.max(0, claw.tip - 46 + 6 - 20) + "px";
+  };
+
+  /* 티키 달리기: candles rush in and the Ticky jumps them by itself. Tap it or press Space to jump
+     yourself (it leaves you to it for a while). Bump into one: "물렸다...", then off again. */
+  const rs = document.getElementById("run-demo");
+  const runner = rs.querySelector(".runner"), ground = rs.querySelector(".ground");
+  const scoreEl = document.getElementById("run-score"), overEl = document.getElementById("run-over");
+  const GRAV = 2600, JUMP = 720, TW = 62;
+  const R = { y: 0, vy: 0, speed: 300, run: 0, candles: [], nextIn: 160, over: 0, you: 0 };
+  const candleSvg = (w, h, up) =>
+    '<svg class="c" width="' + w + '" height="' + (h + 14) + '" viewBox="0 0 ' + w + " " + (h + 14) + '">' +
+    '<path d="M' + w / 2 + " 1V8M" + w / 2 + " " + (h + 6) + "V" + (h + 13) + '" stroke="#1f1f1f" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<rect x="1.5" y="7" width="' + (w - 3) + '" height="' + h + '" rx="3" fill="' + (up ? "#f04452" : "#3182f6") + '" stroke="#1f1f1f" stroke-width="2.2"/></svg>';
+  const reset = () => {
+    R.candles.forEach((c) => c.el.remove());
+    Object.assign(R, { y: 0, vy: 0, speed: 300, run: 0, candles: [], nextIn: 160, over: 0 });
+    overEl.hidden = true;
+    runner.querySelector(".art").innerHTML = art.cheer;
+  };
+  const jump = () => { if (!R.over && R.y <= 0.5) R.vy = JUMP; };
+  const you = (e) => { e.preventDefault(); R.you = 4; jump(); };
+  rs.addEventListener("pointerdown", you);
+  rs.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "ArrowUp" || e.key === "Enter") you(e); });
+  const runs = (dt) => {
+    const w = rs.clientWidth, rx = w * 0.14;
+    if (R.over) { R.over -= dt; if (R.over <= 0) reset(); return; }
+    R.you = Math.max(0, R.you - dt);
+    R.speed = Math.min(560, R.speed + 10 * dt);
+    const dx = R.speed * dt;
+    R.run += dx;
+    ground.style.backgroundPosition = -(R.run % 40) + "px 5px, 0 0";
+    if (R.y > 0 || R.vy > 0) { R.vy -= GRAV * dt; R.y = Math.max(0, R.y + R.vy * dt); if (R.y === 0) R.vy = 0; }
+    for (const c of R.candles) { c.x -= dx; c.el.style.left = c.x.toFixed(1) + "px"; }
+    R.candles = R.candles.filter((c) => (c.x + c.w > -10 ? true : (c.el.remove(), false)));
+    R.nextIn -= dx;
+    if (R.nextIn <= 0) {
+      const r = Math.random(), n = r < 0.25 ? 3 : r < 0.55 ? 2 : 1;
+      let x = w + 10;
+      for (let i = 0; i < n; i++) {
+        const cw = Math.round(14 + Math.random() * 6), ch = Math.round(24 + Math.random() * 34);
+        rs.insertAdjacentHTML("beforeend", candleSvg(cw, ch, Math.random() < 0.5));
+        const el = rs.lastElementChild;
+        el.style.left = x + "px";
+        R.candles.push({ x, w: cw, h: ch, el });
+        x += cw + 4;
+      }
+      R.nextIn = R.speed * (0.75 + Math.random() * 0.7);
+    }
+    const left = rx + 15, right = rx + TW - 15;
+    if (!R.you && R.y <= 0.5) {             // the demo plays itself unless you've just played
+      const next = R.candles.find((c) => c.x + c.w > left);
+      if (next && next.x - right < R.speed * 0.13) jump();
+    }
+    if (R.candles.some((c) => c.x < right && c.x + c.w > left && R.y < c.h - 3)) {
+      R.over = 1.4; overEl.hidden = false;
+      runner.querySelector(".art").innerHTML = art.dizzy;
+    }
+    runner.dataset.walking = !R.over && R.y === 0 ? "1" : "0";
+    runner.style.transform = "translateY(" + (-R.y).toFixed(1) + "px)";
+    scoreEl.textContent = "+" + Math.floor(R.run * 0.12).toLocaleString() + "%";
+  };
+
+  claws(0);
+  if (reduce) { runner.dataset.walking = "0"; return; }
+  io.observe(cs); io.observe(rs);
+  let last = performance.now();
+  const loop = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (visible.has(cs)) claws(dt);
+    if (visible.has(rs)) runs(dt);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+})();
+</script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SCALE = 74 / 120;                  // the Tickies in these scenes: 74px for 120 SVG units
+  const walkStep = (el, speed) => {        // the app's walk: step time and stride from the ground speed
+    const step = Math.min(0.8, Math.max(0.25, 0.45 * Math.sqrt(22 / speed)));
+    el.style.setProperty("--step", step.toFixed(3) + "s");
+    el.style.setProperty("--half", ((speed * step) / 4 / SCALE).toFixed(2) + "px");
+  };
+  const bubble = (tk, text, ms) => {
+    let b = tk.querySelector(":scope > .say");
+    if (!b) { b = document.createElement("span"); b.className = "say"; tk.prepend(b); }
+    b.textContent = text; b.hidden = false;
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    clearTimeout(b._t); b._t = setTimeout(() => (b.hidden = true), ms);
+  };
+  const seen = new Set();
+  const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))));
+
+  // mood: tap a face and it says its line
+  document.querySelectorAll(".mood").forEach((m) => m.addEventListener("click", () => bubble(m, m.dataset.line, 1800)));
+
+  // small talk: two 반도체 Tickies walk up to each other, talk, and wander off again
+  const talk = document.getElementById("talk");
+  const [ta, tb] = talk.querySelectorAll(".tk");
+  walkStep(ta, 24); walkStep(tb, 34);
+  const T = { t: 0 };
+  const LINES = [["외인이 반도체 또 던졌대", "HBM 믿는다..."], ["오늘 왜 이래", "우리 업종 다 이래..."]];
+  let li = 0;
+  const talkStep = (dt) => {
+    const w = talk.clientWidth, meet = w / 2;
+    T.t += dt;
+    const cycle = 9, c = T.t % cycle;
+    // 0–3s walk in, 3–6.5s talk, 6.5–9s walk out
+    const inP = Math.min(1, c / 3), outP = Math.max(0, (c - 6.5) / 2.5);
+    const ax = -80 + (meet - 82 - -80) * inP - (meet - 82 + 80) * outP;
+    const bx = w + 6 - (w + 6 - (meet + 8)) * inP + (w + 6 - (meet + 8)) * outP;
+    const walking = c < 3 || c > 6.5;
+    ta.dataset.walking = tb.dataset.walking = walking ? "1" : "0";
+    ta.dataset.dir = c > 6.5 ? -1 : 1; tb.dataset.dir = c > 6.5 ? 1 : -1;
+    ta.style.transform = "translateX(" + ax.toFixed(1) + "px)";
+    tb.style.transform = "translateX(" + bx.toFixed(1) + "px)";
+    if (c >= 3.2 && !T.a) { T.a = 1; bubble(ta, LINES[li][0], 1600); }
+    if (c >= 4.8 && !T.b) { T.b = 1; bubble(tb, LINES[li][1], 1600); }
+    if (c < dt) { T.a = T.b = 0; li = (li + 1) % LINES.length; }
+  };
+
+  // 출근 · 퇴근: Tickies wander; going home, they vanish one by one and only the prices stay
+  const mode = document.getElementById("mode");
+  const kids = [...mode.querySelectorAll(".tk")].map((el, i) => {
+    const speed = +el.dataset.speed; walkStep(el, speed);
+    return { el, speed, i, x: -1, dir: i % 2 ? -1 : 1, rest: 0 };
+  });
+  const btns = document.querySelectorAll(".switch button");
+  let auto = true;
+  const setMode = (m) => {
+    mode.dataset.mode = m;
+    btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+    kids.forEach((k, i) => setTimeout(() => k.el.classList.toggle("poof", m === "off"), (m === "off" ? i : kids.length - 1 - i) * 220));
+  };
+  btns.forEach((b) => b.addEventListener("click", () => { auto = false; setMode(b.dataset.mode); }));
+  let flip = 0;
+  const modeStep = (dt) => {
+    const w = mode.clientWidth;
+    if (auto) { flip += dt; if (flip > 5) { flip = 0; setMode(mode.dataset.mode === "on" ? "off" : "on"); } }
+    for (const k of kids) {
+      if (k.rest > 0) k.rest -= dt;
+      else {
+        // each keeps to its own stretch of the floor, so their name tags never pile up
+        const lane = (w - 20) / kids.length, lo = 10 + k.i * lane, hi = lo + lane - 100;
+        if (k.x < 0) k.x = lo + (hi - lo) / 2;
+        k.x += k.dir * k.speed * dt;
+        if (k.x < lo) { k.x = lo; k.dir = 1; }
+        if (k.x > hi) { k.x = Math.max(lo, hi); k.dir = -1; }
+        if (Math.random() < dt * 0.3) { k.rest = 0.6 + Math.random(); if (Math.random() < 0.4) k.dir = -k.dir; }
+      }
+      k.el.dataset.walking = k.rest > 0 ? "0" : "1";
+      k.el.dataset.dir = k.dir;
+      k.el.style.transform = "translateX(" + k.x.toFixed(1) + "px)";
+    }
+  };
+
+  // still frames for reduced motion
+  if (reduce) {
+    talkStep(4); bubble(ta, LINES[0][0], 1e9);
+    modeStep(0);
+    return;
+  }
+  io.observe(talk); io.observe(mode);
+  let last = performance.now();
+  const loop = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen.has(talk)) talkStep(dt);
+    if (seen.has(mode)) modeStep(dt);
+    requestAnimationFrame(loop);
+  };
+  talkStep(0); modeStep(0);
+  requestAnimationFrame(loop);
+})();
+</script>
