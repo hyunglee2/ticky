@@ -60,7 +60,7 @@
   .hero .tag { font-size: 14px; }
   .mark { margin: 2px 0 0; font: 700 clamp(68px, 10vw, 104px)/0.95 var(--latin); letter-spacing: -0.02em; color: var(--up);
     -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); }
-  .line { margin-top: 14px; font-size: 17px; color: var(--muted); }
+  .line { margin-top: 28px; font-size: 17px; color: var(--muted); }
   .actions { margin-top: 16px; display: grid; justify-items: center; gap: 8px; }
   .big { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; font: 600 17px/1 var(--body); color: #fff; background: var(--up);
     border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); cursor: default; }
@@ -122,8 +122,6 @@
   .game { display: grid; gap: 14px; align-content: start; min-width: 0; }
   .game h3 { margin: 4px 0 0; font: 700 28px/1.1 var(--hand); }
   .game p { margin: 0; color: var(--muted); }
-  .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
-  kbd { font: 600 12px var(--latin); padding: 1px 7px; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 2px 0 var(--ink); }
   @media (max-width: 860px) { .games { grid-template-columns: minmax(0, 1fr); } }
 
   /* 출근 · 퇴근: the switch, and the price list that's left when they go home */
@@ -270,12 +268,12 @@
       <span class="tk"><span class="say pop" id="hero-say">폼 미쳤다</span><span class="art" id="hero-art">{{cheer}}</span><span class="tag" id="hero-tag">내 종목 <b class="up">+6.8%</b></span></span>
     </button>
     <h1 class="mark">ticky</h1>
-    <p class="line">관심 종목이 캔들 티키가 되어 화면 아래를 걸어 다녀요.</p>
+    <p class="line">내 주식의 움직임을 전해 주는 데스크톱 펫</p>
     <div class="actions">
       <span class="big" role="note"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기 <small>곧 공개</small></span>
       <span class="os">Windows 10 · 11 · 무료</span>
     </div>
-    <p class="motto">일하는 척하면서 장 보기, 티키가 대신 걸어 줄게</p>
+    <p class="motto">내 일에 집중하는 동안, 장 소식은 티키가 전해 줄게.</p>
   </div>
 
   <!-- Tickies on the taskbar -->
@@ -358,7 +356,6 @@
       </div>
         <h3>인형뽑기</h3>
         <p>걸어 다니는 티키를 뽑아 출구에 넣으면 30초 동안 선물 상자 옷을 입어요. 첫 티키를 넣고 30초 안에 다섯 명을 다 넣으면 미션 성공. 진짜 기계처럼 올라가다 놓치기도 해요.</p>
-        <p class="keys"><kbd>←</kbd><kbd>→</kbd> 옮기기 <kbd>SPACE</kbd> 뽑기</p>
       </div>
       <div class="game">
         <div class="stage run" id="run-demo" tabindex="0" role="button" aria-label="티키 달리기 데모, 누르면 점프">
@@ -370,7 +367,6 @@
       </div>
         <h3>티키 달리기</h3>
         <p>다가오는 빨강·파랑 캔들을 뛰어넘어요. 오래 버틸수록 빨라지고, 달린 만큼 수익률이 올라요. 부딪히면 "물렸다..."</p>
-        <p class="keys"><kbd>SPACE</kbd> 점프 <kbd>ESC</kbd> 그만하기</p>
       </div>
     </div>
   </section>
