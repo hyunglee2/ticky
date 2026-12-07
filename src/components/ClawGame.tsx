@@ -10,38 +10,10 @@ import type { TickyEvent } from "../roam";
 // roam.ts moves the claw and the Tickies.
 // 미션: from the first Ticky dropped in the 출구, get every Ticky on screen in before that first
 // one's 선물 상자 옷 comes off (GIFT_MS), so they're all wearing it at once. Clear it and a
-// flash-game style results screen pops up with a 따란!
+// flash-game style results screen pops up
 
 const TOAST_MS = 2200;
 const HINT = "← → 옮기기 · 스페이스 뽑기 · Esc 그만";
-
-/** 따란! a little fanfare, synthesized (no sound file) */
-function fanfare() {
-  try {
-    const ctx = new AudioContext();
-    const t0 = ctx.currentTime + 0.02;
-    const out = ctx.createGain();
-    out.gain.value = 0.12;
-    out.connect(ctx.destination);
-    const note = (freq: number, at: number, len: number) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = "square";
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0, t0 + at);
-      g.gain.linearRampToValueAtTime(1, t0 + at + 0.01);
-      g.gain.setValueAtTime(1, t0 + at + len * 0.6);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + at + len);
-      o.connect(g).connect(out);
-      o.start(t0 + at);
-      o.stop(t0 + at + len + 0.05);
-    };
-    // 따 (a quick run up) … 란! (a held chord)
-    [523.25, 659.25, 783.99].forEach((f, i) => note(f, i * 0.07, 0.09));
-    [1046.5, 1318.5, 1568].forEach((f) => note(f, 0.24, 0.9));
-    window.setTimeout(() => ctx.close().catch(() => {}), 1600);
-  } catch { /* no sound: the screen still shows */ }
-}
 
 /**
  * CLAW MACHINE in puffy sticker letters (Fredoka): a pale pink halo, a white sticker edge, a deep
@@ -513,7 +485,6 @@ export function ClawGame({ targets, onWin, onMissionFail, onExit }: {
           setClear(result);
           // in the app: over the whole screen, in the popup window
           if (inTauri()) invoke("show_claw_clear", { clear: result }).catch(() => {});
-          fanfare();
           say("미션 성공!");
           // everyone cheers
           window.setTimeout(() => all.forEach((x) => tellPet(x, { kind: "fun" })), 700);

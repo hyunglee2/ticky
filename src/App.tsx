@@ -10,7 +10,7 @@ import { StatePreview } from "./components/StatePreview";
 import { TickerStack } from "./components/TickerStack";
 import { createHybridFeed } from "./market/hybridFeed";
 import { closedDay, isMarketOpen, isUsDayMarket, WEEKEND } from "./market/hours";
-import { isKrx, type FeedStatus, type Quote } from "./market/types";
+import { isKrx, type FeedStatus, type Quote, type WatchItem } from "./market/types";
 import { GUIDE_LINES, HOLIDAY_LINES, holidayLine, WEEKEND_LINES, NIGHT_LINES, nightReport, moodTone, ALARM_LINES, bandMood, moodLines, pickFrom, pickLine, type AlarmReason, type MoodKey } from "./ticky/moods";
 import { detectTrend, TREND_LINES, type Trend } from "./ticky/trend";
 import { nearestScale, useDockHeight, useTextScale, useTickyScale } from "./scale";
@@ -28,6 +28,16 @@ import "./App.css";
 const SHOCK_PCT = 2, SHOCK_MS = 3000;
 // a teased Ticky wears its plaster this long
 const PLASTER_MS = 2 * 60_000;
+// 인형뽑기 always has 5 Tickies: fewer on screen, and US indices come along to fill in
+// (only for the game, never added to the list)
+const CLAW_COUNT = 5;
+const CLAW_FILL: WatchItem[] = [
+  { symbol: "^GSPC", name: "S&P 500" },
+  { symbol: "^IXIC", name: "나스닥" },
+  { symbol: "^DJI", name: "다우존스" },
+  { symbol: "^SOX", name: "반도체 지수" },
+  { symbol: "^RUT", name: "러셀 2000" },
+];
 // shown when the watchlist is empty (no stock behind it)
 const GUIDE = { symbol: "__guide", name: "티키" };
 // 비상: siren + megaphone for 8 s, on any of
@@ -209,13 +219,20 @@ export default function App() {
   // only the stocks shown on screen are polled; keyed by symbols so a re-render doesn't resubscribe
   const shownKey = watch.shown.map((e) => e.symbol).join(",");
   const shown = useMemo(() => watch.shown, [shownKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // who is on screen: the shown ones, plus fill-ins while 인형뽑기 is on
+  const filling = clawing && onScreen === "roam" && !commute && shown.length < CLAW_COUNT;
+  const onStage: WatchItem[] = useMemo(
+    () => (filling ? [...shown, ...CLAW_FILL.filter((f) => !shown.some((e) => e.symbol === f.symbol)).slice(0, CLAW_COUNT - shown.length)] : shown),
+    [filling, shown],
+  );
+  const onStageKey = onStage.map((e) => e.symbol).join(",");
   // what each Ticky wears (꾸미기) changes without the list changing, so it's read fresh, not from `shown`
   // a Ticky caught in 인형뽑기 wears the 선물 상자 옷 for GIFT_MS, then its own clothes again
   // (only on screen: the saved outfit is never touched)
   const outfits = Object.fromEntries(watch.entries.map((e) => [e.symbol, gifts[e.symbol] ? { ...e.outfit, body: "gift" as const, head: undefined } : e.outfit]));
   useEffect(() => {
-    return feed.subscribe(shown, (q) => setQuotes((prev) => ({ ...prev, [q.symbol]: q })), setStatus);
-  }, [feed, shown]);
+    return feed.subscribe(onStage, (q) => setQuotes((prev) => ({ ...prev, [q.symbol]: q })), setStatus);
+  }, [feed, onStage]);
 
   // a 1-second clock so timed states (놀람, 비상) end on time even between price updates
   const [clock, setClock] = useState(0);
@@ -229,7 +246,7 @@ export default function App() {
     const now = Date.now();
     const next: Record<string, PetState> = {};
     let changed = false;
-    for (const { symbol } of shown) {
+    for (const { symbol } of onStage) {
       const q = quotes[symbol];
       const old = petsRef.current[symbol];
       // 연결 끊김: the live source doesn't know this symbol, or that market's connection is failing
@@ -315,7 +332,7 @@ export default function App() {
     }
     if (Object.keys(next).length !== Object.keys(petsRef.current).length) changed = true;
     if (changed) setPets(next);
-  }, [quotes, shown, followHours, wakeExtended, status, liveEnabled, watch.entries, clock]);
+  }, [quotes, onStage, followHours, wakeExtended, status, liveEnabled, watch.entries, clock]);
 
   // Tickies wander along the bottom of the screen at a pace set by their mood
   const moods = useMemo(
@@ -433,7 +450,7 @@ export default function App() {
             onTried={tour === 2 ? finishTour : undefined}
           />
           {running && onScreen === "roam" && !commute && <RunnerGame onExit={stopRun} />}
-          {clawing && onScreen === "roam" && !commute && <ClawGame targets={shownKey} onWin={giftFor} onMissionFail={clearGifts} onExit={stopClaw} />}
+          {clawing && onScreen === "roam" && !commute && <ClawGame targets={onStageKey} onWin={giftFor} onMissionFail={clearGifts} onExit={stopClaw} />}
           {teasing && !inTauri() && (
             <div className="tease-inline">
               <Tease symbol={teasing} bridge={snapshot} onDone={(hits) => teaseDone(teasing, hits)} />
@@ -461,8 +478,10 @@ export default function App() {
                 onDelete={(symbol) => watch.remove(symbol)}
               />
             )}
-            {!preview && onScreen === "roam" && shown.map((item) => {
+            {!preview && onScreen === "roam" && onStage.map((item) => {
               const p = pets[item.symbol];
+              // a fill-in for 인형뽑기: not on the list, so nothing to hide, delete, dress or tease
+              const fill = !shown.some((e) => e.symbol === item.symbol);
               return p ? (
                 <Pet
                   key={item.symbol}
@@ -479,13 +498,13 @@ export default function App() {
                   night={p.night || !!p.holiday}
                   holiday={!!p.holiday}
                   hint={p.trend ? TREND_LINES[p.trend] : undefined}
-                  onDelete={() => watch.remove(item.symbol)}
-                  onHide={() => watch.setHidden(item.symbol, true)}
+                  onDelete={fill ? undefined : () => watch.remove(item.symbol)}
+                  onHide={fill ? undefined : () => watch.setHidden(item.symbol, true)}
                   commute={commute ?? undefined}
-                  onTease={() => tease(item.symbol)}
+                  onTease={fill ? undefined : () => tease(item.symbol)}
                   away={teasing === item.symbol || dressing === item.symbol}
-                  onDress={() => dress(item.symbol)}
-                  outfit={outfits[item.symbol]}
+                  onDress={fill ? undefined : () => dress(item.symbol)}
+                  outfit={fill ? (gifts[item.symbol] ? { body: "gift" } : undefined) : outfits[item.symbol]}
                   bandage={item.symbol in plasters}
                   tip={tipFor === item.symbol && !commute ? <Tip at="pet" step="1/2" onNext={() => setTour(2)} onSkip={finishTour} /> : undefined}
                   onTried={tipFor === item.symbol ? () => setTour(2) : undefined}
@@ -493,7 +512,7 @@ export default function App() {
               ) : null;
             })}
             {/* nothing on the list: a plain grey Ticky walks about and explains how to add stocks */}
-            {!preview && watch.ready && shown.length === 0 && (
+            {!preview && watch.ready && onStage.length === 0 && (
               (watch.entries.length > 0
                 // everyone's hidden: says where to bring them back
                 ? <Pet key={GUIDE.symbol + "-hidden"} item={GUIDE} mood="calm" line={GUIDE_LINES.hiddenFirst} pool={GUIDE_LINES.hiddenPool} guide />
