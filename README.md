@@ -1,11 +1,47 @@
+<div align="center">
+
 # ticky
 
-내 주식의 움직임을 전해 주는 데스크톱 펫
+<img src="src-tauri/icons/128x128@2x.png" width="128" alt="ticky icon">
 
-관심 종목을 캔들 모양 캐릭터 "티키"로 바꿔 화면 아래에 띄우는 Windows 데스크톱 앱입니다. 등락률에 따라 티키의 표정과 걸음이 바뀌어, 차트를 열지 않고도 오늘 시세를 확인할 수 있습니다.
+</div>
 
-- 웹사이트: https://ticky.coreluma.kr
-- 다운로드: [최신 릴리스](https://github.com/hyunglee2/ticky/releases/latest)
+<p align="center">
+    관심 종목을 캔들 모양 캐릭터 티키로 바꿔 화면 아래에 띄우는 Windows 데스크톱 펫입니다.
+    <br>
+    등락률에 따라 표정과 걸음이 바뀌어, 차트를 열지 않고도 오늘 시세를 확인할 수 있습니다.
+    <br>
+    <br>
+    <a href="https://github.com/hyunglee2/ticky/releases/latest">다운로드</a>
+    ·
+    <a href="https://ticky.coreluma.kr">웹사이트</a>
+    ·
+    <a href="https://github.com/hyunglee2/ticky/issues/new">버그 제보</a>
+</p>
+
+![화면 아래를 걸어 다니는 티키들](docs/street.svg)
+
+## 목차
+- [설치](#설치)
+- [사용 방법](#사용-방법)
+- [주요 기능](#주요-기능)
+- [개발](#개발)
+- [안내](#안내)
+
+## 설치
+
+[최신 릴리스](https://github.com/hyunglee2/ticky/releases/latest)에서 `ticky-setup.exe`를 받아 실행합니다.
+
+- 지원 환경: Windows 10, 11 (x64)
+- 코드 서명이 적용되지 않아 Windows SmartScreen 경고가 표시될 수 있습니다. "추가 정보 → 실행"을 선택하면 설치를 진행할 수 있습니다.
+
+## 사용 방법
+
+설치 후 실행하면 화면 오른쪽 아래에 ticky 로고가 나타납니다. 로고를 눌러 설정을 열고 관심 종목을 검색해 추가하면, 종목마다 티키가 한 명씩 화면 아래를 걸어 다닙니다.
+
+티키의 표정은 그날 등락률에 따라 9단계로 바뀝니다. 많이 오를수록 들썩이며 빨리 걷고, 많이 내리면 느려지다 녹아내립니다.
+
+![등락률별 9단계 표정](docs/moods.svg)
 
 ## 주요 기능
 
@@ -22,24 +58,9 @@
 - 미국 주식 주간거래 시세 (한국투자증권 앱키 필요, Windows 자격 증명에 저장)
 - 다중 모니터, Windows 시작 시 자동 실행
 
-## 기술 스택
-
-- [Tauri 2](https://tauri.app) (Rust)
-- React 19, TypeScript, Vite
-- 시세: 네이버 증권(국내), Yahoo Finance(미국), 한국투자증권 Open API(미국 주간거래)
-
-## 프로젝트 구조
-
-```
-src/            React 프런트엔드
-  components/   화면 구성 요소 (티키, 설정, 미니게임 등)
-  market/       시세 수신, 장 운영 시간
-  ticky/        캐릭터 그림, 표정, 코스튬, 업종
-src-tauri/      Rust 백엔드 (시세 요청, 종목 검색, 전체 화면 감지, 자동 실행)
-landing/        랜딩페이지 소스
-```
-
 ## 개발
+
+[Tauri 2](https://tauri.app)(Rust)와 React 19, TypeScript, Vite로 만들었습니다. 시세는 네이버 증권(국내), Yahoo Finance(미국), 한국투자증권 Open API(미국 주간거래)에서 받습니다.
 
 필요 환경: Node.js, Rust, [Tauri 사전 요구 사항](https://tauri.app/start/prerequisites/)
 
@@ -48,6 +69,17 @@ npm install
 npm run tauri dev      # 개발 실행
 npm run tauri build    # 설치 파일 빌드 (src-tauri/target/release/bundle/nsis)
 npm run landing        # 랜딩페이지 빌드 (landing/dist)
+node docs/readme-art.mjs   # README 이미지 생성 (docs/*.svg)
+```
+
+```
+src/            React 프런트엔드
+  components/   화면 구성 요소 (티키, 설정, 미니게임 등)
+  market/       시세 수신, 장 운영 시간
+  ticky/        캐릭터 그림, 표정, 코스튬, 업종
+src-tauri/      Rust 백엔드 (시세 요청, 종목 검색, 전체 화면 감지, 자동 실행)
+landing/        랜딩페이지 소스
+docs/           README 이미지
 ```
 
 ## 안내
