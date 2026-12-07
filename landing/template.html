@@ -242,10 +242,6 @@
   .scene .tk { transition: opacity 0.35s, scale 0.35s; transform-origin: 50% 100%; }
 
   /* settings, as plain lines */
-  .knobs { margin: 36px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
-  .knobs div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 14px; padding-block: 14px; border-bottom: 1px solid var(--line); }
-  .knobs dt { font-weight: 600; } .knobs dd { margin: 0; color: var(--muted); }
-  @media (max-width: 760px) { .knobs { grid-template-columns: minmax(0, 1fr); } .knobs div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 
   /* the end: once more, the button */
   .end { margin-top: 110px; padding-block: 64px 56px; text-align: center; border-top: 2.5px solid var(--ink); display: grid; justify-items: center; gap: 14px;
@@ -361,10 +357,6 @@
   .stage.run .try { position: absolute; top: 12px; left: 14px; font: 700 18px/1 var(--hand); color: var(--muted); }
   .stage.run .over { position: absolute; left: 50%; top: 42%; translate: -50% -50%; padding: 4px 16px 2px; font: 700 24px/1.3 var(--hand); background: #fff; border: 2px solid var(--ink); border-radius: 12px; }
   @media (prefers-reduced-motion: reduce) { .stage.run .try { display: none; } }
-  .knobs { margin: 0; display: grid; }
-  .knobs div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 12px; padding-block: 9px; border-bottom: 1px solid var(--line); }
-  .knobs div:last-child { border-bottom: 0; }
-  .knobs dt { font-weight: 600; } .knobs dd { margin: 0; color: var(--muted); }
   .feed { display: grid; gap: 6px; font-size: 14px; }
   .feed div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px dashed var(--line); }
   .feed span:last-child { color: var(--muted); text-align: right; }
@@ -574,20 +566,6 @@
       <div class="prices"><span>SK하이닉스 <b class="up">+0.40%</b></span><span>GGLL <b class="down">−0.57%</b></span><span>KODEX 200 <b class="up">+1.25%</b></span></div>
       <i class="bar"></i>
     </div>
-  </section>
-
-  <section class="band" aria-labelledby="h-set">
-    <h2 id="h-set">내 화면에 맞게</h2>
-    <dl class="knobs">
-      <div><dt>크기 · 투명도</dt><dd>티키와 시세를 따로, 퇴근했을 땐 시세 목록만 따로</dd></div>
-      <div><dt>관심 종목</dt><dd>이름이나 티커로 검색해서 20개까지, 화면엔 5개까지</dd></div>
-      <div><dt>모니터</dt><dd>로고를 다른 모니터로 끌어 놓으면 이사 가요</dd></div>
-      <div><dt>전체 화면</dt><dd>영상이나 게임을 켜면 알아서 비켜요</dd></div>
-      <div><dt>장 마감</dt><dd>장이 끝나면 잠들고, 장전·장후에 깰지 고를 수 있어요</dd></div>
-      <div><dt>자동 시작</dt><dd>Windows를 켜면 티키도 출근해요</dd></div>
-      <div><dt>주간거래</dt><dd>한국 낮 시간에 미국 주식 시세를 보려면 한국투자증권 앱키가 필요해요. 앱키는 Windows 자격 증명에만 보관해요</dd></div>
-      <div><dt>휴장일</dt><dd>주말과 휴장일엔 깜짝 반응을 끄고 쉬어요</dd></div>
-    </dl>
   </section>
 
   <div class="end">
