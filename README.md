@@ -60,6 +60,7 @@
 - 미니게임: 인형뽑기, 티키 달리기
 - 미국 주식 주간거래 시세 (한국투자증권 앱키 필요, Windows 자격 증명에 저장)
 - 다중 모니터, Windows 시작 시 자동 실행
+- 새 버전 확인 및 앱 안에서 업데이트
 
 ## 티키와 놀기
 
@@ -93,9 +94,20 @@
 npm install
 npm run tauri dev      # 개발 실행
 npm run tauri build    # 설치 파일 빌드 (src-tauri/target/release/bundle/nsis)
+npm run release        # 서명된 릴리스 빌드 + 업로드 파일 준비 (bundle/upload)
 npm run landing        # 랜딩페이지 빌드 (landing/dist)
 node docs/readme-art.mjs   # README 이미지 생성 (docs/*.svg)
 ```
+
+### 릴리스
+
+앱은 GitHub Releases의 `latest.json`으로 새 버전을 확인하고, 있으면 로고 메뉴에 업데이트 항목을 표시합니다.
+
+1. `src-tauri/tauri.conf.json`의 `version` 올리기
+2. `npm run release` (업데이트 서명 키 `~/.tauri/ticky.key` 필요)
+3. `v<버전>` 태그로 GitHub 릴리스를 만들고 `bundle/upload`의 `ticky-setup.exe`, `latest.json` 업로드
+
+### 구조
 
 ```
 src/            React 프런트엔드
@@ -105,6 +117,7 @@ src/            React 프런트엔드
 src-tauri/      Rust 백엔드 (시세 요청, 종목 검색, 전체 화면 감지, 자동 실행)
 landing/        랜딩페이지 소스
 docs/           README 이미지
+scripts/        릴리스 스크립트
 ```
 
 ## 크레딧

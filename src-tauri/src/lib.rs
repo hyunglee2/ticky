@@ -3,6 +3,7 @@ mod fullscreen;
 mod kis;
 mod naver;
 mod search;
+mod updater;
 mod yahoo;
 
 use std::{sync::Mutex, thread, time::Duration};
@@ -633,7 +634,9 @@ pub fn run() {
         .manage(HitRegions::default())
         .manage(MonitorChoice::default())
         .manage(fullscreen::FullscreenHide::default())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(kis::KisState::default())
+        .manage(updater::UpdateState::default())
         .invoke_handler(tauri::generate_handler![
             set_hit_regions,
             text_scale,
@@ -665,7 +668,9 @@ pub fn run() {
             kis::kis_connect,
             kis::kis_disconnect,
             naver::fetch_naver_quotes,
-            search::search_stocks
+            search::search_stocks,
+            updater::update_version,
+            updater::install_update
         ])
         .setup(|app| {
             let toggle = MenuItem::with_id(app, "toggle", "보이기 / 숨기기", true, None::<&str>)?;
@@ -692,6 +697,7 @@ pub fn run() {
             dock_to_bottom(app.handle(), None)?;
             start_click_through(app.handle().clone());
             fullscreen::start(app.handle().clone());
+            updater::start(app.handle().clone());
             Ok(())
         })
         .run(tauri::generate_context!())

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { inTauri } from "../clickThrough";
 import logo from "../../design/ticky-logo.svg";
 import type { Layout } from "../sync";
@@ -29,6 +30,16 @@ export function Toolbar({ layout, onLayout, onSettings, onMove, onClaw, onRun }:
   const [moving, setMoving] = useState(false);
   const press = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false); // swallow the click that ends a drag
+  // a newer ticky on GitHub Releases (found by the Rust side a while after start)
+  const [update, setUpdate] = useState<string | null>(null);
+  const [updating, setUpdating] = useState(false);
+
+  useEffect(() => {
+    if (!inTauri()) return;
+    invoke<string | null>("update_version").then(setUpdate).catch(() => {});
+    const off = listen<string>("ticky:update", (e) => setUpdate(e.payload));
+    return () => { off.then((f) => f()); };
+  }, []);
 
   // the menu closes on Esc or a click anywhere else: in this window, or out on the desktop or
   // another app (the click goes straight through to them, so this window loses focus)
@@ -105,6 +116,17 @@ export function Toolbar({ layout, onLayout, onSettings, onMove, onClaw, onRun }:
           )}
           {layout === "roam" && (
             <button type="button" role="menuitem" onClick={() => { setMenu(false); onRun(); }}>티키 달리기</button>
+          )}
+          {update && (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={updating}
+              onClick={() => {
+                setUpdating(true);
+                invoke("install_update").catch(() => setUpdating(false));
+              }}
+            >{updating ? "업데이트 받는 중..." : `업데이트 (v${update})`}</button>
           )}
           {inTauri() && (
             <button type="button" role="menuitem" onClick={() => { setMenu(false); invoke("quit_app").catch(() => {}); }}>티키 종료</button>
