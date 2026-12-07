@@ -1,3 +1,4 @@
+import { Tip } from "./components/Tour";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pet } from "./components/Pet";
 import { ClawGame } from "./components/ClawGame";
@@ -371,6 +372,21 @@ export default function App() {
     invoke(watch.ready ? "close_welcome" : "open_welcome").catch(() => {});
   }, [watch.ready]);
 
+  // first run, once the list is there: a tip over the first Ticky (right-click it), then one over the
+  // corner logo (settings live there). 0 = waiting for things to settle, null = seen it already
+  const [tour, setTour] = useState<0 | 1 | 2 | null>(() => (load("ticky.tourDone", false) ? null : 0));
+  const finishTour = useCallback(() => { save("ticky.tourDone", true); setTour(null); }, []);
+  useEffect(() => {
+    if (!watch.ready || tour !== 0) return;
+    const t = window.setTimeout(() => setTour(onScreen === "roam" && shown.length > 0 ? 1 : 2), 3000);
+    return () => window.clearTimeout(t);
+  }, [watch.ready, tour, onScreen, shown.length]);
+  // the Tickies left the screen (another layout, all hidden) before the tip was read: go on to the logo
+  useEffect(() => {
+    if (tour === 1 && (onScreen !== "roam" || shown.length === 0)) setTour(2);
+  }, [tour, onScreen, shown.length]);
+  const tipFor = tour === 1 ? shown.find((e) => pets[e.symbol])?.symbol : undefined;
+
   // ---- 괴롭히기 ------------------------------------------------------------------------------
   // the Ticky goes off to a window of its own in the middle of the screen; meanwhile it's hidden
   // here. Teased at all → it comes back wearing a plaster for a while.
@@ -412,7 +428,10 @@ export default function App() {
       {!watch.ready && !inTauri() && <Onboarding onPick={watch.start} />}
       {watch.ready && (
         <>
-          <Toolbar layout={layout} onLayout={switchLayout} onSettings={openSettings} onMove={moveHouse} onClaw={() => { setRunning(false); setClawing(true); }} onRun={() => { setClawing(false); setRunning(true); }} />
+          <Toolbar layout={layout} onLayout={switchLayout} onSettings={openSettings} onMove={moveHouse} onClaw={() => { setRunning(false); setClawing(true); }} onRun={() => { setClawing(false); setRunning(true); }}
+            tip={tour === 2 && !commute ? <Tip at="logo" onNext={finishTour} /> : undefined}
+            onTried={tour === 2 ? finishTour : undefined}
+          />
           {running && onScreen === "roam" && !commute && <RunnerGame onExit={stopRun} />}
           {clawing && onScreen === "roam" && !commute && <ClawGame targets={shownKey} onWin={giftFor} onMissionFail={clearGifts} onExit={stopClaw} />}
           {teasing && !inTauri() && (
@@ -468,6 +487,8 @@ export default function App() {
                   onDress={() => dress(item.symbol)}
                   outfit={outfits[item.symbol]}
                   bandage={item.symbol in plasters}
+                  tip={tipFor === item.symbol && !commute ? <Tip at="pet" step="1/2" onNext={() => setTour(2)} onSkip={finishTour} /> : undefined}
+                  onTried={tipFor === item.symbol ? () => setTour(2) : undefined}
                 />
               ) : null;
             })}

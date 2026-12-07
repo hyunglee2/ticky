@@ -7,13 +7,15 @@ import { tickySvg, type Face } from "../ticky/art";
 import { moodName, moodTone, pickFrom, TEASE_LINES, type MoodKey } from "../ticky/moods";
 import { useDrawnTop } from "../ticky/measure";
 import { useWatchlist, type WatchEntry } from "../watchlist";
+import type { Outfit, Slot } from "../ticky/outfit";
 
 // 괴롭히기: one Ticky, big, in the middle of a transparent window over the whole screen.
 // Three toys (buttons in the bar below, or keys 1 2 3):
 //   - 뿅망치: click it for a bonk
 //   - 화살:   pull back anywhere and let go (a slingshot), or just click a spot; a rubber
 //             suction-cup arrow sticks where it hits. Click a stuck arrow to pop it off.
-//   - 가위:   snip its wick; it grows back after a while
+//   - 가위:   snip its wick, or whatever it's wearing (hat, glasses, scarf, costume); the bit
+//             falls off and comes back after a while
 // Whatever the toy, grabbing the Ticky and dragging stretches it like jelly, and dragging it
 // back and forth fast shakes it (dizzy; losses or gains fall out of it).
 // It answers by how its stock is doing today: sorry on a down day, cheeky on an up day.
@@ -42,7 +44,13 @@ const MARK_MS = 1600;     // the red ring a popped-off arrow leaves
 const REGROW_MS = 3500;   // a snipped wick grows back after this long
 const WICK_SLACK = 14;    // px around the wick that still counts as the wick
 
-type Particle = { id: number; kind: "bonk" | "spark" | "chip" | "pop" | "wick"; x: number; y: number; text?: string; dx?: number; r?: number };
+type Particle = {
+  id: number; kind: "bonk" | "spark" | "chip" | "pop" | "wick" | "piece"; x: number; y: number; text?: string; dx?: number; r?: number;
+  /** a snipped-off piece of the outfit: its drawing, the size it's drawn at, and its own centre (to spin round) */
+  html?: string; w?: number; h?: number; ox?: number; oy?: number;
+};
+// the pieces the scissors can take off, small ones first (glasses sit over a hat's brim)
+const PIECES: Slot[] = ["face", "neck", "head", "body"];
 type Flying = { id: number; x: number; y: number; tx: number; ty: number; a: number; ms: number; hit: boolean };
 type Stuck = { id: number; x: number; y: number; a: number };
 type Mark = { id: number; x: number; y: number };
@@ -82,7 +90,7 @@ const WICK_BIT = `<svg viewBox="0 0 14 26" width="14" height="26" aria-hidden="t
 const TOOLS: { id: Tool; label: string; key: string; hint: string; icon: string }[] = [
   { id: "hammer", label: "뿅망치", key: "1", hint: "클릭하면 뿅", icon: HAMMER },
   { id: "arrow", label: "화살", key: "2", hint: "당겼다 놓으면 발사 · 꽂힌 화살 클릭하면 뽁", icon: ARROW },
-  { id: "scissors", label: "가위", key: "3", hint: "심지를 싹둑", icon: SCISSORS },
+  { id: "scissors", label: "가위", key: "3", hint: "심지나 꾸민 걸 싹둑", icon: SCISSORS },
 ];
 // where the cursor sits on each tool's drawing (px from its top left)
 const HOT: Record<Tool, [number, number]> = { hammer: [18, 40], arrow: [20, 20], scissors: [8, 8] };
@@ -137,6 +145,10 @@ export function Tease({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
   const [marks, setMarks] = useState<Mark[]>([]);
   const [aim, setAim] = useState<{ sx: number; sy: number; x: number; y: number } | null>(null);
   const [wick, setWick] = useState<"on" | "cut" | "regrow">("on");
+  // the outfit pieces snipped off for now (only here: back on the desktop it's all still on)
+  const [cut, setCut] = useState<Slot[]>([]);
+  const [regrown, setRegrown] = useState<Slot | null>(null);
+  const wearing: Outfit | undefined = item.outfit && Object.fromEntries(Object.entries(item.outfit).filter(([k]) => !cut.includes(k as Slot)));
   const wickRef = useRef(wick);
   wickRef.current = wick;
 
@@ -145,8 +157,8 @@ export function Tease({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
   const stageFace: Face | undefined = stage === 1 ? "sulk" : stage >= 2 ? "beg" : tone === "up" ? "smug" : undefined;
   const face = shaking ? "dizzy" : react ?? stageFace;
   const svg = useMemo(
-    () => tickySvg(mood, mood === "melt" ? "down" : tone, `${name} ${moodName(mood)}`, face, undefined, false, item.outfit),
-    [mood, tone, name, face, item.outfit],
+    () => tickySvg(mood, mood === "melt" ? "down" : tone, `${name} ${moodName(mood)}`, face, undefined, false, wearing),
+    [mood, tone, name, face, JSON.stringify(wearing)], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // ---- talking, faces, particles -------------------------------------------------------------
@@ -314,9 +326,40 @@ export function Tease({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
   };
 
   // ---- 가위 ---------------------------------------------------------------------------------------
+  /** the outfit piece under (x,y), if any */
+  const pieceAt = (x: number, y: number) => {
+    for (const slot of PIECES) {
+      const el = art.current?.querySelector(`.wear-${slot}`);
+      if (el && inside(x, y, el.getBoundingClientRect(), 4)) return { slot, el };
+    }
+    return null;
+  };
+  /** snip off a piece of the outfit: it drops away, and comes back on after a while */
+  const snipPiece = (slot: Slot, el: Element) => {
+    const svgEl = art.current?.querySelector("svg"), a = art.current?.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (svgEl && a) {
+      // the piece falls as a copy drawn in the same frame as the Ticky (defs too, for its gradients)
+      const html = `<svg viewBox="${svgEl.getAttribute("viewBox")}" width="${a.width}" height="${a.height}" overflow="visible">${svgEl.querySelector("defs")?.outerHTML ?? ""}${el.outerHTML}</svg>`;
+      burst([{ kind: "piece", x: a.left, y: a.top, html, w: a.width, h: a.height, ox: r.left + r.width / 2 - a.left, oy: r.top + r.height / 2 - a.top, dx: (Math.random() - 0.5) * 140, r: (Math.random() - 0.5) * 160 }], 1300);
+    }
+    setCut((cs) => [...cs, slot]);
+    burst([{ kind: "pop", x: r.left + r.width / 2, y: r.top, text: "싹둑" }], 700);
+    const { stage: s, moved } = addHits(2);
+    flash("grab", 1300);
+    say(s > 0 && moved ? stageLines(s) : TEASE_LINES.snipWear[slot]);
+    later(() => {
+      setCut((cs) => cs.filter((c) => c !== slot));
+      setRegrown(slot);
+      if (Math.random() < 0.6) say(TEASE_LINES.wearBack);
+      later(() => setRegrown((g) => (g === slot ? null : g)), 600);
+    }, REGROW_MS);
+  };
+
   const snip = (x: number, y: number) => {
     const wb = wickBox();
     if (!wb || !inside(x, y, wb, WICK_SLACK)) {
+      const piece = pieceAt(x, y);
+      if (piece) return snipPiece(piece.slot, piece.el);
       if (wickRef.current !== "on" && Math.random() < 0.6) say(TEASE_LINES.snipAgain);
       else if (Math.random() < 0.5) say(TEASE_LINES.snipMiss);
       return;
@@ -350,10 +393,10 @@ export function Tease({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
     if (e.button !== 0 || leaving) return;
     e.stopPropagation();
     use();
-    // scissors on the wick: snip right away (no grabbing)
+    // scissors on the wick or something it's wearing: snip right away (no grabbing)
     if (toolRef.current === "scissors") {
       const wb = wickBox();
-      if (wb && inside(e.clientX, e.clientY, wb, WICK_SLACK)) return snip(e.clientX, e.clientY);
+      if ((wb && inside(e.clientX, e.clientY, wb, WICK_SLACK)) || pieceAt(e.clientX, e.clientY)) return snip(e.clientX, e.clientY);
     }
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
     grip.current = { x: e.clientX, y: e.clientY, mode: "press", k: 0, dir: 0, turnX: e.clientX, turns: [], lastChip: 0, lastHit: 0 };
@@ -474,7 +517,7 @@ export function Tease({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
         <div className="tease-ticky" onPointerDown={down} onPointerUp={up} onPointerCancel={up}>
           <div className="tease-bubble-wrap" style={bubbleAt}>{said && <div key={said.id} className="bubble tease-bubble">{said.text}</div>}</div>
           <div ref={body} className="tease-body">
-            <div ref={art} className="tease-art" data-bonk={bonk} data-wick={wick} dangerouslySetInnerHTML={{ __html: svg }} />
+            <div ref={art} className="tease-art" data-bonk={bonk} data-wick={wick} data-regrown={regrown ?? undefined} dangerouslySetInnerHTML={{ __html: svg }} />
             {marks.map((m) => <span key={m.id} className="arrow-mark" style={{ left: m.x, top: m.y }} />)}
             {stuck.map((s) => (
               <span
@@ -514,9 +557,9 @@ export function Tease({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
         <span
           key={p.id}
           className={`tease-fx fx-${p.kind}${p.kind === "chip" ? ` ${tone}` : ""}`}
-          style={{ left: p.x, top: p.y, "--dx": `${p.dx ?? 0}px`, "--r": `${p.r ?? 0}deg` } as CSSProperties}
-          dangerouslySetInnerHTML={p.kind === "wick" ? { __html: WICK_BIT } : undefined}
-        >{p.kind === "wick" ? undefined : p.text}</span>
+          style={{ left: p.x, top: p.y, width: p.w, height: p.h, transformOrigin: p.ox !== undefined ? `${p.ox}px ${p.oy}px` : undefined, "--dx": `${p.dx ?? 0}px`, "--r": `${p.r ?? 0}deg` } as CSSProperties}
+          dangerouslySetInnerHTML={p.kind === "wick" ? { __html: WICK_BIT } : p.kind === "piece" ? { __html: p.html! } : undefined}
+        >{p.kind === "wick" || p.kind === "piece" ? undefined : p.text}</span>
       ))}
 
       <div className="tease-bar">

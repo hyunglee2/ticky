@@ -136,7 +136,7 @@ export function useRoaming(moods: Record<string, MoodKey>) {
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       const target = e.target as HTMLElement;
-      if (target.closest("button, .menu, .card")) return;
+      if (target.closest("button, .menu, .card, .tip")) return;
       const el = target.closest<HTMLElement>(".pet[data-symbol]");
       if (!el) return;
       const w = el.dataset.pinned ? undefined : walkers.get(el.dataset.symbol!);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { inTauri } from "../clickThrough";
@@ -16,6 +16,10 @@ interface Props {
   onClaw: () => void;
   /** start 티키 달리기 (the same) */
   onRun: () => void;
+  /** first run: a tip about the logo stands over it */
+  tip?: ReactNode;
+  /** first run: opening the menu counts as having read the tip */
+  onTried?: () => void;
 }
 
 const DRAG_PX = 8; // further than this from where it was pressed: a drag, not a click
@@ -25,7 +29,7 @@ const DRAG_PX = 8; // further than this from where it was pressed: a drag, not a
  * open the settings window, or switch 출근 / 퇴근 straight away.
  * Drag it onto another monitor and the Tickies move house there.
  */
-export function Toolbar({ layout, onLayout, onSettings, onMove, onClaw, onRun }: Props) {
+export function Toolbar({ layout, onLayout, onSettings, onMove, onClaw, onRun, tip, onTried }: Props) {
   const [menu, setMenu] = useState(false);
   const [moving, setMoving] = useState(false);
   const press = useRef<{ x: number; y: number } | null>(null);
@@ -74,6 +78,7 @@ export function Toolbar({ layout, onLayout, onSettings, onMove, onClaw, onRun }:
   return (
     <div className="toolbar" data-moving={moving ? "1" : undefined}>
       {moving && <div className="move-hint">다른 화면에 놓으면 이사해요</div>}
+      {tip && !menu && !moving && tip}
       <button
         type="button"
         className={menu || moving ? "logo on" : "logo"}
@@ -98,8 +103,9 @@ export function Toolbar({ layout, onLayout, onSettings, onMove, onClaw, onRun }:
         onClick={() => {
           if (dragged.current) { dragged.current = false; return; }
           setMenu(!menu);
+          onTried?.();
         }}
-        onContextMenu={(e) => { e.preventDefault(); setMenu(!menu); }}
+        onContextMenu={(e) => { e.preventDefault(); setMenu(!menu); onTried?.(); }}
       >
         <img src={logo} alt="" draggable={false} />
       </button>

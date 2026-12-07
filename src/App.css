@@ -1959,3 +1959,70 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
   border-radius: 6px;
   box-shadow: 0 2px 0 var(--ink);
 }
+
+/* first run: two small notes, one over a Ticky and one over the corner logo */
+.tip {
+  position: absolute;
+  width: calc(214 * var(--u));
+  padding: calc(9 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u));
+  font-size: calc(11.5 * var(--u));
+  line-height: 1.45;
+  color: #333;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: calc(11 * var(--u));
+  word-break: keep-all;
+  text-align: left;
+  z-index: 3;
+}
+.tip-pet {
+  bottom: calc(var(--head) * 102 / 140 * var(--p) + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.tip-logo { right: 0; bottom: calc(100% + 6px); }
+/* the little tail pointing down at the head / the logo */
+.tip::after {
+  content: "";
+  position: absolute;
+  bottom: calc(-5 * var(--u) - 1px);
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  background: #fff;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(45deg);
+}
+.tip-pet::after { left: calc(50% - 4 * var(--u)); }
+.tip-logo::after { right: calc(14 * var(--u)); }
+.tip-title { margin: 0 0 calc(4 * var(--u)); font-size: calc(12.5 * var(--u)); font-weight: 650; color: var(--ink); }
+.tip ul { margin: 0; padding-left: calc(13 * var(--u)); }
+.tip li + li { margin-top: calc(2 * var(--u)); }
+.tip b { font-weight: 600; color: var(--ink); }
+.tip-foot { display: flex; align-items: center; gap: calc(6 * var(--u)); margin-top: calc(8 * var(--u)); }
+.tip-step { font-size: calc(10.5 * var(--u)); color: #999; font-variant-numeric: tabular-nums; }
+.tip-skip, .tip-next {
+  font: inherit;
+  font-size: calc(11 * var(--u));
+  border-radius: calc(7 * var(--u));
+  padding: calc(3 * var(--u)) calc(9 * var(--u));
+  cursor: pointer;
+}
+.tip-skip { margin-left: auto; color: #888; background: none; border: none; padding-left: 0; padding-right: 0; }
+.tip-next { margin-left: auto; color: #fff; background: var(--ink); border: 2px solid var(--ink); font-weight: 600; }
+.tip-skip + .tip-next { margin-left: calc(4 * var(--u)); }
+
+
+/* 가위 on the outfit: the snipped piece drops away spinning; when it comes back, it pops on */
+.fx-piece { pointer-events: none; animation: fx-piece 1.3s cubic-bezier(0.4, 0, 0.9, 0.6) both; }
+.fx-piece svg { display: block; overflow: visible; }
+@keyframes fx-piece {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate(var(--dx), 360px) rotate(var(--r)); opacity: 0; }
+}
+.tease-art[data-regrown] svg .wear { transform-box: fill-box; transform-origin: 50% 50%; }
+.tease-art[data-regrown="head"] svg .wear-head,
+.tease-art[data-regrown="face"] svg .wear-face,
+.tease-art[data-regrown="neck"] svg .wear-neck,
+.tease-art[data-regrown="body"] svg .wear-body { animation: wear-back 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes wear-back { from { transform: scale(0); } }

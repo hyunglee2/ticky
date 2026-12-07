@@ -293,10 +293,12 @@ function dress(o: Outfit | undefined, top: number, ey: number, wide: boolean) {
     : o.head === "bungeo" && !costume ? Math.min(ey + 38, 116)
     : Math.min(ey + 24, 108);
   // glasses go over whatever is on the head (a hat's brim, a mask's window)
-  return (costume ? drawBody(o.body!, top, ey) : "") +
-    (o.head && !costume ? drawHead(o.head, wide ? top - 3 : top, ey) : "") +
-    (o.face ? drawFace(o.face, ey) : "") +
-    (o.neck && !(wide && o.neck === "necktie") ? drawNeck(o.neck, wide ? ey + 21 : neckY) : "");
+  // each piece in a group of its own (괴롭히기's scissors find them by class)
+  const wear = (slot: string, art: string) => `<g class="wear wear-${slot}">${art}</g>`;
+  return (costume ? wear("body", drawBody(o.body!, top, ey)) : "") +
+    (o.head && !costume ? wear("head", drawHead(o.head, wide ? top - 3 : top, ey)) : "") +
+    (o.face ? wear("face", drawFace(o.face, ey)) : "") +
+    (o.neck && !(wide && o.neck === "necktie") ? wear("neck", drawNeck(o.neck, wide ? ey + 21 : neckY)) : "");
 }
 
 /** a little crossed plaster on the head, after being teased */

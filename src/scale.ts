@@ -36,7 +36,7 @@ export function useTextScale() {
 }
 
 // everything that can stick out of the window: Tickies (with bubbles), toolbar, cards, panels
-const CONTENT = ".pet, .above, .card, .menu, .ticker, .toolbar, .panel, .onboard, .empty, .claw-game, .runner-game";
+const CONTENT = ".pet, .above, .card, .menu, .ticker, .toolbar, .panel, .onboard, .tip, .empty, .claw-game, .runner-game";
 const MARGIN = 6;      // breathing room around the content, in CSS px
 const SHRINK_MS = 1500; // wait before shrinking (after a panel closes)
 const PANEL_EST = 100; // the corner Ticky's menu (settings live in their own window now), same units

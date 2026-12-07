@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { headTop, tickySvg, type Face } from "../ticky/art";
 import type { Outfit } from "../ticky/outfit";
 import { useDrawnTop } from "../ticky/measure";
@@ -37,6 +37,10 @@ interface Props {
   onDress?: () => void;
   /** what it's wearing */
   outfit?: Outfit;
+  /** first run: a tip about this Ticky stands over its head (it stays put and keeps quiet meanwhile) */
+  tip?: ReactNode;
+  /** first run: right-clicking it counts as having read the tip */
+  onTried?: () => void;
 }
 
 // short badge next to the % on the name tag, only outside regular hours
@@ -171,7 +175,7 @@ function useChatter(moodLine: string, pool: string[], hint: string[] | undefined
   return { said: hushed && !said?.react ? null : said, interrupt: (text: string) => interruptRef.current(text) };
 }
 
-export function Pet({ item, quote, mood, line, pool, hint, onDelete, onHide, pinX, commute, onTease, away, bandage, guide, night, holiday, onDress, outfit }: Props) {
+export function Pet({ item, quote, mood, line, pool, hint, onDelete, onHide, pinX, commute, onTease, away, bandage, guide, night, holiday, onDress, outfit, tip, onTried }: Props) {
   const [hover, setHover] = useState(false);
   const [menu, setMenu] = useState<null | "open" | "confirm">(null);
   const [stay, setStay] = useState(false);     // 가만히 있기: doesn't wander (can still be carried)
@@ -186,7 +190,7 @@ export function Pet({ item, quote, mood, line, pool, hint, onDelete, onHide, pin
   const tone = moodTone(mood, pct);
   // markup only changes with the mood, so animations aren't restarted on every price tick
   const svg = useMemo(() => tickySvg(mood, tone, `${name} ${moodName(mood)}`, face, undefined, bandage, outfit), [mood, tone, name, face, bandage, outfit]);
-  const { said, interrupt } = useChatter(line, pool, hint, mood === "alarm", hover || menu !== null);
+  const { said, interrupt } = useChatter(line, pool, hint, mood === "alarm", hover || menu !== null || !!tip);
   const artRef = useRef<HTMLDivElement>(null);
   const drawn = useDrawnTop(artRef, svg);
 
@@ -257,7 +261,7 @@ export function Pet({ item, quote, mood, line, pool, hint, onDelete, onHide, pin
       window.removeEventListener("blur", lostFocus);
     };
   }, [menu]);
-  const showCard = hover && !!quote && !menu && !said?.react;
+  const showCard = hover && !!quote && !menu && !said?.react && !tip;
 
   const tag = (
     <div className="tag">
@@ -279,14 +283,14 @@ export function Pet({ item, quote, mood, line, pool, hint, onDelete, onHide, pin
       data-symbol={item.symbol}
       data-mood={mood}
       data-pinned={pinX !== undefined ? "1" : undefined}
-      data-stay={stay ? "1" : undefined}
+      data-stay={stay || tip ? "1" : undefined}
       data-commute={commute}
       data-angry={angry ? "1" : undefined}
       data-poke={poke}
       data-away={away ? "1" : undefined}
       data-night={night ? "1" : undefined}
       data-gift={outfit?.body === "gift" ? "1" : undefined /* 인형뽑기: already caught (the claw goes for others first) */}
-      onContextMenu={(e) => { e.preventDefault(); setMenu("open"); }}
+      onContextMenu={(e) => { e.preventDefault(); setMenu("open"); onTried?.(); }}
       style={pinX !== undefined ? { transform: `translateX(${pinX}px)` } : undefined}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
@@ -318,6 +322,7 @@ export function Pet({ item, quote, mood, line, pool, hint, onDelete, onHide, pin
           )}
         </div>
       )}
+      {tip && !menu && tip}
       {showCard && quote && <QuoteCard name={name} fullName={fullName(item, quote)} moodLabel={moodName(mood)} quote={quote} tone={tone} />}
       {/* the speech bubble pops up right above the head now and then */}
       <div className="above">
