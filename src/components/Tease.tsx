@@ -11,7 +11,7 @@ import type { Outfit, Slot } from "../ticky/outfit";
 
 // 괴롭히기: one Ticky, big, in the middle of a transparent window over the whole screen.
 // Three toys (buttons in the bar below, or keys 1 2 3):
-//   - 뿅망치: click it for a bonk
+//   - 뿅망치: click it for a bonk; a plaster goes on where it lands
 //   - 화살:   pull back anywhere and let go (a slingshot), or just click a spot; a rubber
 //             suction-cup arrow sticks where it hits. Click a stuck arrow to pop it off.
 //   - 가위:   snip its wick, or whatever it's wearing (hat, glasses, scarf, costume); the bit
@@ -54,6 +54,9 @@ const PIECES: Slot[] = ["face", "neck", "head", "body"];
 type Flying = { id: number; x: number; y: number; tx: number; ty: number; a: number; ms: number; hit: boolean };
 type Stuck = { id: number; x: number; y: number; a: number };
 type Mark = { id: number; x: number; y: number };
+type Plaster = { id: number; x: number; y: number; a: number };
+const MAX_PLASTERS = 6;   // 뿅망치: plasters at once (the oldest comes off)
+const PLASTER_NEAR = 22;  // px: a hit this close to one already on gets no new one
 
 const INK = "#1f1f1f";
 const HAMMER = `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
@@ -86,6 +89,10 @@ const SCISSORS = `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="t
 <circle cx="31" cy="31" r="2.4" fill="${INK}"/>
 </svg>`;
 const WICK_BIT = `<svg viewBox="0 0 14 26" width="14" height="26" aria-hidden="true"><path d="M7 24c-3 -7 -1 -14 3 -21" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+
+// a little crossed plaster, the same as the one it wears home afterwards
+const PLASTER = `<svg viewBox="-14 -14 28 28" width="36" height="36" aria-hidden="true">${[-35, 35].map((r) =>
+  `<g transform="rotate(${r})"><rect x="-11" y="-4" width="22" height="8" rx="4" fill="#f6d7b0" stroke="${INK}" stroke-width="1.3"/><rect x="-3.5" y="-3" width="7" height="6" rx="1.5" fill="#e8b98a"/></g>`).join("")}</svg>`;
 
 const TOOLS: { id: Tool; label: string; key: string; hint: string; icon: string }[] = [
   { id: "hammer", label: "뿅망치", key: "1", hint: "클릭하면 뿅", icon: HAMMER },
@@ -143,6 +150,7 @@ export function Tease({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
   const [flying, setFlying] = useState<Flying[]>([]);
   const [stuck, setStuck] = useState<Stuck[]>([]);
   const [marks, setMarks] = useState<Mark[]>([]);
+  const [plasters, setPlasters] = useState<Plaster[]>([]);
   const [aim, setAim] = useState<{ sx: number; sy: number; x: number; y: number } | null>(null);
   const [wick, setWick] = useState<"on" | "cut" | "regrow">("on");
   // the outfit pieces snipped off for now (only here: back on the desktop it's all still on)
@@ -266,8 +274,21 @@ export function Tease({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
   const wickBox = () => (wickRef.current === "on" ? art.current?.querySelector(".wick")?.getBoundingClientRect() ?? null : null);
 
   // ---- 뿅망치 -------------------------------------------------------------------------------------
+  /** a plaster where the hammer landed, if that's on the candle (pinned to the body, like the arrows) */
+  const plasterAt = (x: number, y: number) => {
+    const el = body.current, box = bodyBox(), b = el?.getBoundingClientRect();
+    if (!el || !box || !b || x < box.left || x > box.right || y < box.top || y > box.bottom) return;
+    // screen px → the body's own px (it may be scaled while popping in, or squashed by a bonk)
+    const k = b.width / (el.offsetWidth || b.width);
+    const bx = (Math.max(box.left + 12 * k, Math.min(box.right - 12 * k, x)) - b.left) / k;
+    const by = (Math.max(box.top + 10 * k, y) - b.top) / k;
+    const id = ++seq.current;
+    setPlasters((ps) => (ps.some((p) => Math.hypot(p.x - bx, p.y - by) < PLASTER_NEAR) ? ps
+      : [...ps, { id, x: bx, y: by, a: (Math.random() - 0.5) * 50 }].slice(-MAX_PLASTERS)));
+  };
   const bonkAt = (x: number, y: number) => {
     setBonk((b) => (b === "a" ? "b" : "a"));
+    plasterAt(x, y);
     const { stage: s, moved } = addHits(1);
     flash(s >= 3 ? "beg" : "ouch");
     burst([
@@ -518,6 +539,7 @@ export function Tease({ symbol, bridge, onDone }: { symbol: string; bridge?: Sna
           <div className="tease-bubble-wrap" style={bubbleAt}>{said && <div key={said.id} className="bubble tease-bubble">{said.text}</div>}</div>
           <div ref={body} className="tease-body">
             <div ref={art} className="tease-art" data-bonk={bonk} data-wick={wick} data-regrown={regrown ?? undefined} dangerouslySetInnerHTML={{ __html: svg }} />
+            {plasters.map((p) => <span key={p.id} className="hit-plaster" style={{ left: p.x, top: p.y, "--a": `${p.a}deg` } as CSSProperties} dangerouslySetInnerHTML={{ __html: PLASTER }} />)}
             {marks.map((m) => <span key={m.id} className="arrow-mark" style={{ left: m.x, top: m.y }} />)}
             {stuck.map((s) => (
               <span

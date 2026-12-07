@@ -2026,3 +2026,17 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 .tease-art[data-regrown="neck"] svg .wear-neck,
 .tease-art[data-regrown="body"] svg .wear-body { animation: wear-back 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 @keyframes wear-back { from { transform: scale(0); } }
+
+/* 뿅망치: a plaster goes on where it lands */
+.hit-plaster {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  transform: rotate(var(--a, 0deg));
+  pointer-events: none;
+  z-index: 1;
+  animation: plaster-on 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.hit-plaster svg { display: block; }
+@keyframes plaster-on { from { transform: rotate(var(--a, 0deg)) scale(1.8); opacity: 0; } }
