@@ -38,6 +38,11 @@ const LAND_ODDS = { crash: 0.1, huff: 0.15, shy: 0.2, fun: 0.3, relief: 0.25 };
 const DIZZY_MS = 2600;
 const RIGHT_PAUSE = 220; // ms lying tilted after landing before it gets up
 const RIGHT_MS = 300;     // ms to stand up
+// a thrown Ticky flying into one on the ground: 쿵! it bounces back, the other gets knocked flying
+const HIT_SPEED = 500;    // px/s: slower than this, it just drops past
+const HIT_GAP = 700;      // ms before the same two can collide again
+const KNOCK_UP = 520;     // px/s: how high the one hit gets knocked
+const KNOCK_CARRY = 0.6;  // …and how much of the thrower's sideways speed it takes
 // 출근 / 퇴근 (switching layouts). Each Ticky goes on its own, a beat apart: most say goodbye,
 // and it vanishes in a puff of smoke. Coming in, each pops up out of a puff of smoke at its own
 // spot across the screen, some say hello, and off they go.
@@ -60,6 +65,8 @@ export type TickyEvent =
   | { kind: "throw"; speed: number } // let go (speed in px/s; small = just dropped)
   | { kind: "land" }
   | { kind: "crash" }
+  | { kind: "knocked" }                // landed after another Ticky was thrown into it
+  | { kind: "bumped" }                 // landed after being thrown into another Ticky
   | { kind: "huff" }
   | { kind: "shy" }
   | { kind: "fun" }
@@ -83,6 +90,7 @@ interface Walker {
   walking: boolean;
   until: number;        // when the current walk / rest ends (performance.now ms)
   dizzyUntil: number;
+  hit?: "thrower" | "knocked"; // flew into another Ticky / got knocked flying by one (until it lands)
   boxUntil?: number;    // 인형뽑기: a prize stays in the 출구 until then
   commute?: { kind: "in" | "out"; phase: "wait" | "poof" | "done"; until: number };
 }
@@ -93,6 +101,16 @@ const tell = (el: Element, detail: TickyEvent) => el.dispatchEvent(new CustomEve
 
 /** A burst of little sparkles flying out from the Ticky as it pops up (출근). */
 const SPARK_COLORS = ["#ffd43b", "#ff8fa6", "#74c0fc", "#b197fc", "#69db7c", "#ffa94d"];
+/** 쿵!: a word popping out where two Tickies collide */
+function thud(el: HTMLElement, side: 1 | -1) {
+  const p = document.createElement("span");
+  p.className = "thud";
+  p.textContent = "쿵!";
+  p.style.setProperty("--side", String(side));
+  el.appendChild(p);
+  setTimeout(() => p.remove(), 750);
+}
+
 function sparkle(el: HTMLElement) {
   const host = el; // on the Ticky itself, not its body (which shrinks away when it vanishes)
   const n = 12;
@@ -121,6 +139,7 @@ export function useRoaming(moods: Record<string, MoodKey>) {
     const walkers = new Map<string, Walker>();
     const metAt = new Map<string, number>();
     const bumps = new Map<string, "meet" | "pass" | "turn">(); // what two touching Tickies decided
+    const hitAt = new Map<string, number>(); // when two last collided (a thrown one into another)
     let last = performance.now();
     let raf = 0;
     let commuteDone = false;
@@ -159,6 +178,7 @@ export function useRoaming(moods: Record<string, MoodKey>) {
         press.w.mode = "held";
         press.w.rightAt = 0;
         press.w.walking = false;
+        delete press.w.hit;
         press.el.dataset.held = "1";
         // the hop animation shares the body with the wriggle: clear it so the wriggle shows
         delete press.el.dataset.hop;
@@ -461,6 +481,17 @@ export function useRoaming(moods: Record<string, MoodKey>) {
               if (Math.abs(w.angle) > 2) { w.rightFrom = w.angle; w.rightAt = now + RIGHT_PAUSE; }
               else w.angle = 0;
               delete el.dataset.air;
+              // after a collision: the one knocked flying lands dazed, the thrower sheepish
+              if (w.hit) {
+                const knocked = w.hit === "knocked";
+                delete w.hit;
+                if (knocked) w.dizzyUntil = now + DIZZY_MS;
+                w.walking = false;
+                w.until = now + (knocked ? DIZZY_MS : 900) + rand(400, 1200);
+                tell(el, { kind: knocked ? "knocked" : "bumped" });
+                placed.push({ el, w, width, symbol });
+                continue;
+              }
               let roll = Math.random();
               const pick = (share: number) => (roll -= share) < 0;
               const crashed = pick(LAND_ODDS.crash);
@@ -530,6 +561,35 @@ export function useRoaming(moods: Record<string, MoodKey>) {
       }
 
       stepClaw(now, dt, placed);
+
+      // a thrown Ticky flying into one on the ground: 쿵! The thrower bounces back off it and the
+      // other is knocked flying the way the thrower was going (each lands with its own reaction)
+      for (const f of placed) {
+        if (f.w.mode !== "air" || f.w.hit === "knocked" || Math.hypot(f.w.vx, f.w.vy) < HIT_SPEED) continue;
+        for (const o of placed) {
+          if (o === f || o.w.mode !== "ground" || o.w.commute || o.el.dataset.away || claw.holding === o.symbol) continue;
+          const fc = f.w.x + f.width / 2, oc = o.w.x + o.width / 2;
+          if (Math.abs(fc - oc) > (f.width + o.width) * 0.3 || f.w.y > o.el.offsetHeight * 0.6) continue;
+          const pair = f.symbol < o.symbol ? `${f.symbol}|${o.symbol}` : `${o.symbol}|${f.symbol}`;
+          if (now - (hitAt.get(pair) ?? -Infinity) < HIT_GAP) continue;
+          hitAt.set(pair, now);
+          const side: 1 | -1 = (Math.sign(f.w.vx) || (oc >= fc ? 1 : -1)) as 1 | -1;
+          o.w.mode = "air";
+          o.w.vx = f.w.vx * KNOCK_CARRY + side * 160;
+          o.w.vy = KNOCK_UP;
+          o.w.walking = false;
+          o.w.rightAt = 0;
+          o.w.hit = "knocked";
+          o.el.dataset.air = "1";
+          delete o.el.dataset.hop;
+          tell(o.el, { kind: "throw", speed: Math.hypot(o.w.vx, o.w.vy) }); // a flying face
+          f.w.vx = -f.w.vx * 0.35;
+          f.w.vy = Math.max(f.w.vy, 360);
+          f.w.hit = "thrower";
+          thud(o.el, side);
+          break;
+        }
+      }
 
       // 출근 / 퇴근 finished for everyone? tell App once
       const commuters = placed.filter((p) => p.w.commute);

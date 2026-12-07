@@ -79,6 +79,8 @@ function reaction(e: TickyEvent, mood: MoodKey, tone: Tone, angry: boolean): { t
     case "throw": return { text: "", face: e.speed > FLY_SPEED ? FLY_FACES[Math.floor(Math.random() * FLY_FACES.length)] : "grab" };
     case "land": return Math.random() < 0.5 ? say(R.land, "relief") : { text: null, face: "relief" };
     case "crash": return say(R.crash, "dizzy");
+    case "knocked": return say(R.knocked, "dizzy");
+    case "bumped": return say(R.bumped, "shy");
     case "huff": return say(R.huff, "angry");
     case "shy": return say(R.shy, "shy");
     case "fun": return say(R.fun, "happy");

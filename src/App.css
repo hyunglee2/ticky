@@ -2040,3 +2040,25 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
 }
 .hit-plaster svg { display: block; }
 @keyframes plaster-on { from { transform: rotate(var(--a, 0deg)) scale(1.8); opacity: 0; } }
+
+/* a thrown Ticky flying into another: 쿵! pops out at the side it was hit from */
+.thud {
+  position: absolute;
+  left: 50%;
+  bottom: calc(70 * var(--p));
+  font-family: var(--fun-font);
+  font-size: calc(24 * var(--p));
+  font-weight: 700;
+  color: #fff;
+  -webkit-text-stroke: calc(1.2 * var(--p)) var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+  animation: thud-pop 0.75s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes thud-pop {
+  0% { transform: translate(calc(-50% - var(--side) * 30 * var(--p)), 0) scale(0.3); opacity: 1; }
+  25% { transform: translate(calc(-50% - var(--side) * 30 * var(--p)), calc(-8 * var(--p))) scale(1.15); }
+  75% { opacity: 1; }
+  100% { transform: translate(calc(-50% - var(--side) * 30 * var(--p)), calc(-22 * var(--p))) scale(1); opacity: 0; }
+}
