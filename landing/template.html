@@ -589,7 +589,7 @@
   </section>
 
   <div class="end">
-    <div class="one tk" aria-hidden="true"><span class="say">존버는 승리한다</span><span class="art">{{endtk}}</span></div>
+    <div class="one tk" aria-hidden="true"><span class="say">장 소식은 내가 전해 줄게</span><span class="art">{{endtk}}</span></div>
     <a class="big" href="/download"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기</a>
     <p class="fine">티키의 말은 혼잣말이에요. 투자 조언이 아니에요.</p>
   </div>
@@ -1143,8 +1143,8 @@
     };
   };
   const talk = document.getElementById("talk"), spat = document.getElementById("spat");
-  const talkStep = talkScene(talk, ["외인이 반도체 또 던졌대", "HBM 믿는다...", "오늘 왜 이래", "우리 업종 다 이래..."]);
-  const spatStep = talkScene(spat, ["오늘은 내 날이야 ㅋ", "흥, 내일 두고 봐", "역시 내가 맞았지", "아직 장 안 끝났어"], true);
+  const talkStep = talkScene(talk, ["외인이 반도체 또 던졌대", "반도체 단체로 빠지네", "오늘 왜 이래", "우리 업종 다 이래..."]);
+  const spatStep = talkScene(spat, ["너 또 빠졌네?", "너만 아니었어도...", "역시 내가 맞았지", "아직 장 안 끝났어"], true);
 
   // 출근 · 퇴근: Tickies wander; going home, they vanish one by one and only the prices stay
   const mode = document.getElementById("mode");

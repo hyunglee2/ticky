@@ -106,7 +106,7 @@ export const TEASE_LINES = {
     flat: ["응? 왜?", "나 왜 불렀어?", "무슨 일이야"],
   },
   hit: {
-    down: ["아야! 미안해...", "내가 잘못했어", "내일은 오를게", "나도 이럴 줄 몰랐어", "때려도 안 올라...", "아야!", "반성하고 있어"],
+    down: ["아야! 미안해...", "내가 잘못했어", "나도 이럴 줄 몰랐어", "때려도 안 올라...", "아야!", "반성하고 있어"],
     up:   ["아야! 왜 때려?", "나 지금 오르는 중인데?", "잘했잖아!", "칭찬은 못 할망정", "이건 부당해", "아야!"],
     flat: ["아야!", "왜 왜 왜", "나 아무것도 안 했어", "갑자기?", "아파!"],
   },
@@ -117,7 +117,7 @@ export const TEASE_LINES = {
     flat: ["어지러워어", "흔들지 마!", "으아아아"],
   },
   sulk:  ["그만해...", "흥", "삐졌어", "말 안 할 거야", "너무해"],
-  cry:   ["흐에에엥", "잘못했어요...", "다신 안 떨어질게...", "히잉"],
+  cry:   ["흐에에엥", "잘못했어요...", "히잉"],
   melt:  ["...이제 화 풀렸어?", "다 받아 줄게...", "용서해 줘...", "..."],
   back:  ["아직 얼얼해", "반창고 붙였어", "...", "나 괜찮아"],
   snapBack: ["띠요오옹", "아야야", "원래대로 돌아왔다..."],
@@ -165,7 +165,7 @@ export const NIGHT_LINES: { report: Record<Tone, string[]>; rest: Record<Tone, s
   },
   rest: {
     up:   ["어젯밤 잘했지?", "오늘 밤에 또 보자", "미국은 지금 밤이야", "자면서도 웃음이 나", "좋은 꿈 꾸는 중"],
-    down: ["어젯밤 얘기는 하지 말자", "오늘 밤엔 다를 거야", "미국은 지금 밤이야", "밤새 반성 중", "자고 일어나면 괜찮겠지"],
+    down: ["어젯밤 얘기는 하지 말자", "미국은 지금 밤이야", "밤새 반성 중", "자고 일어나면 괜찮겠지"],
     flat: ["미국은 지금 밤이야", "오늘 밤에 보자", "쉬는 중~", "미장은 저녁에 다시 열려"],
   },
 };
@@ -188,8 +188,8 @@ export const WEEKEND_LINES = {
   rest: ["주말엔 쉬어야지", "월요일에 보자", "주말 잘 보내", "장 없는 날 최고", "푹 쉬는 중", "주말이라 한가해"],
   // next week, by how the last session went: mixed into the rest lines
   ahead: {
-    up:   ["담주도 이 텐션 그대로", "월요일에도 가보자고", "이 기세 담주까지 들고 감", "다음 주 나 좀 기대해도 됨", "불씨 꺼지지 않게 쉬는 중"],
-    down: ["담주엔 좀 다르겠지", "월요일의 나는 다를걸", "이번 주는 없던 걸로", "담주엔 빨간 맛 보여줌", "월요일 리벤지 간다", "주말 동안 멘탈 회복 중"],
+    up:   ["담주도 이 텐션 그대로", "불씨 꺼지지 않게 쉬는 중"],
+    down: ["이번 주는 없던 걸로", "주말 동안 멘탈 회복 중"],
     flat: ["담주엔 뭐라도 하겠지", "다음 주엔 좀 움직여 볼까", "월요일엔 깨어나 볼게", "조용히 각 재는 중"],
   } as Record<Tone, string[]>,
 };
@@ -255,8 +255,6 @@ export const REACT_LINES = {
       ],
       downDown: [
         ["{s} 오늘 왜 이래", "우리 업종 다 이래..."],
-        ["{s} 언제 살아나", "버티면 온다"],
-        ["{s} 단체로 빠지네", "같이 버티자"],
       ],
       upFirst: [
         ["{s} 오늘 좋지?", "너만 좋아..."],
@@ -274,7 +272,6 @@ export const REACT_LINES = {
     // opposite twins (SOXL and SOXS): they bicker. upFirst/downFirst: named after the one who speaks first
     rival: {
       upFirst: [
-        ["오늘은 내 날이야 ㅋ", "흥, 내일 두고 봐"],
         ["역시 내가 맞았지", "아직 장 안 끝났어"],
         ["너 또 빠졌네?", "너만 아니었어도..."],
       ],
@@ -289,20 +286,18 @@ export const REACT_LINES = {
     },
     upDown:   ["괜찮아?", "힘내", "토닥토닥"],
     downUp:   ["부럽다...", "좋겠다", "나도 데려가"],
-    downDown: ["우리 왜 이래", "같이 버티자", "너도냐..."],
+    downDown: ["우리 왜 이래", "너도냐..."],
     hi:       ["안녕", "뭐 해?", "ㅎㅇ"],
   },
 };
 
 /** a few industries have their own lines, added to the shared ones when both go the same way */
 export const SECTOR_EXTRA: Partial<Record<Sector, { upUp?: [string, string][]; downDown?: [string, string][] }>> = {
-  semi:    { upUp: [["HBM 덕분이다", "AI 만세!"]], downDown: [["외인이 반도체 또 던졌대", "HBM 믿는다..."]] },
-  battery: { upUp: [["2차전지 돌아왔다!", "꽉 잡아"]], downDown: [["2차전지 언제 돌아와", "존버는 승리한다"]] },
+  semi:    { upUp: [["HBM 덕분이다", "AI 만세!"]] },
   bio:     { upUp: [["임상 대박 났나?", "바이오 가즈아"]], downDown: [["임상 결과 언제 나와", "기다리다 지친다"]] },
-  bank:    { upUp: [["배당 두둑하겠다", "금리 최고"]], downDown: [["금리가 문제야", "배당이라도 받자"]] },
+  bank:    { upUp: [["배당 두둑하겠다", "금리 최고"]] },
   defense: { upUp: [["수출 또 따냈대", "K방산 간다"]] },
   ship:    { upUp: [["수주 또 했대", "배 만들러 가자"]] },
-  crypto:  { upUp: [["비트 간다!", "투 더 문"]], downDown: [["코인 왜 이래", "떡상 기다리자"]] },
 };
 
 /** the line for an industry exchange, with the industry filled in */

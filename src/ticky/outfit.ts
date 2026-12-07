@@ -35,7 +35,7 @@ export const CATALOG: { slot: Slot; label: string; items: { id: string; label: s
       { id: "cathat", label: "고양이 모자", line: "야옹~" },
       { id: "visor", label: "딜러 썬캡", line: "오늘 장 좀 볼까" },
       { id: "headset", label: "헤드셋", line: "주문 들어갑니다" },
-      { id: "jonber", label: "존버 머리띠", line: "존버는 승리한다" },
+      { id: "jonber", label: "존버 머리띠", line: "존버 중" },
     ],
   },
   {
