@@ -8,6 +8,7 @@ HERE=$(dirname "$0")
 DOWNLOAD=https://github.com/hyunglee2/ticky/releases/latest/download/ticky-setup.exe
 
 install -m 644 "$HERE/index.html" "$ROOT/index.html"
+if [ -f "$HERE/og.png" ]; then install -m 644 "$HERE/og.png" "$ROOT/og.png"; fi
 
 BACKUP="$SITE.bak-$(date +%Y%m%d%H%M)"
 cp "$SITE" "$BACKUP"
