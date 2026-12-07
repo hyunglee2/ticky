@@ -48,34 +48,62 @@
   :focus-visible { outline: 3px solid var(--select); outline-offset: 3px; border-radius: 8px; }
   .up { color: var(--up); } .down { color: var(--down); }
 
-  .desk { position: relative; min-height: max(760px, 100dvh); overflow: hidden; background: var(--bg); }
+  /* the hero fills the screen down to where the Tickies walk; the drawn taskbar sits just below the fold, since the visitor already has a real one */
+  .desk { position: relative; min-height: calc(max(680px, 100dvh) + 48px); overflow: hidden; background: var(--bg); }
 
   /* top bar */
   .top { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding-block: 18px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
   .brand { display: flex; align-items: center; gap: 6px; font: 700 22px/1 var(--latin); }
-  .brand svg { width: 24px; height: 28px; overflow: visible; }
+  .brand img { width: 30px; height: 30px; display: block; }
   .get { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font: 600 15px/1 var(--body); color: #fff; background: var(--ink); border-radius: 12px; text-decoration: none; }
 
-  /* the middle: the Ticky (tap it), the logo, one line, the button */
-  .center { position: absolute; left: 50%; top: calc((100% - 190px) / 2); translate: -50% -50%; z-index: 2; width: min(560px, calc(100% - 32px));
-    display: grid; justify-items: center; text-align: center; }
-  .hint { font: 700 22px/1 var(--hand); color: var(--muted); rotate: -4deg; margin-bottom: 6px; }
+  /* the middle, between the top bar and the street: the Ticky (tap it), the logo, one line, the button.
+     Sizes and gaps follow the window height so the whole stack fits on one screen. */
+  .center { position: absolute; left: 50%; top: calc(50% - 70px); translate: -50% -50%; z-index: 2; width: min(560px, calc(100% - 32px));
+    display: grid; justify-items: center; text-align: center; --gap: clamp(10px, 2.2vh, 24px); }
+  .pet { position: relative; display: grid; justify-items: center; }
+  .copy { display: grid; justify-items: center; }
+  /* pinned to the middle of the Ticky, so a wider name tag or bubble does not push it around */
+  .hint { position: absolute; right: calc(50% + 80px); top: 42%; font: 700 22px/1 var(--hand); color: var(--muted); rotate: -4deg; white-space: nowrap; }
   .hero { position: relative; display: grid; justify-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
-  .hero .art svg { width: 128px; height: 149px; overflow: visible; display: block; }
+  .hero .art svg { height: clamp(100px, 16vh, 150px); width: auto; aspect-ratio: 120 / 140; overflow: visible; display: block; }
   .hero .say { font-size: 24px; }
   .hero .tag { font-size: 14px; }
-  .mark { margin: 2px 0 0; font: 700 clamp(68px, 10vw, 104px)/0.95 var(--latin); letter-spacing: -0.02em; color: var(--up);
+  .mark { margin: var(--gap) 0 0; font: 700 clamp(72px, min(14vw, 14vh), 150px)/0.95 var(--latin); letter-spacing: -0.02em; color: var(--up);
     -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); }
-  .line { margin-top: 28px; font-size: 17px; color: var(--muted); }
-  .actions { margin-top: 16px; display: grid; justify-items: center; gap: 8px; }
+  .line { margin-top: calc(var(--gap) + 6px); font-size: 17px; color: var(--muted); }
+  .actions { margin-top: calc(var(--gap) * 1.4); display: flex; align-items: center; gap: 14px; }
   .big { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; font: 600 17px/1 var(--body); color: #fff; background: var(--up);
     border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); text-decoration: none; transition: translate 0.1s, box-shadow 0.1s; }
   .big:hover { translate: 0 -1px; box-shadow: 0 5px 0 var(--ink); }
   .big:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ink); }
   .big svg { width: 18px; height: 18px; }
-  .os { font-size: 13px; color: var(--muted); }
-  .motto { margin-top: 10px; font: 700 21px/1.2 var(--hand); }
+  .motto { margin-top: var(--gap); font: 700 21px/1.2 var(--hand); }
+
+  /* first load: the Ticky drops in and lands, the logo pops letter by letter, the rest rises in after */
+  .hero .art { display: block; transform-origin: 50% 100%; animation: drop 0.85s both; }
+  @keyframes drop {
+    0%   { transform: translateY(-70vh); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4); }
+    10%  { opacity: 1; }
+    58%  { transform: translateY(0) scale(1.18, 0.8); animation-timing-function: ease-out; }
+    76%  { transform: translateY(-14px) scale(0.94, 1.07); animation-timing-function: ease-in; }
+    90%  { transform: translateY(0) scale(1.04, 0.96); }
+    100% { transform: none; }
+  }
+  .say.pop.first { animation-delay: 0.8s; }
+  .hero .tag { animation: fade 0.4s 0.6s both; }
+  .hint { animation: fade 0.5s 1.5s both; }
+  .mark span { display: inline-block; animation: letter 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both; animation-delay: calc(0.35s + var(--i) * 70ms); }
+  @keyframes letter { from { transform: translateY(40px) scale(0.3); opacity: 0; } }
+  .line { animation: rise 0.5s 0.85s both; }
+  .actions { animation: rise 0.5s 0.95s both; }
+  .motto { animation: rise 0.5s 1.05s both; }
+  .top { animation: fade 0.5s 0.1s both; }
+  .street { animation: rise 0.7s 1.1s both; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .hero .art, .hero .tag, .hint, .mark span, .line, .actions, .motto, .top, .street { animation: none !important; } }
 
   /* Tickies: drawing, a name tag under the feet, a handwritten bubble above */
   .tk { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
@@ -238,7 +266,9 @@
   /* phones: the desk becomes a column; windows open as sheets */
   @media (max-width: 900px) {
     .desk { min-height: 0; padding-bottom: 230px; }
-    .center { position: relative; left: auto; top: auto; translate: none; margin: 12px auto 0; }
+    .center { position: relative; left: auto; top: auto; translate: none; margin: 56px auto 0; --gap: 18px; }
+    .actions { flex-direction: column; gap: 8px; }
+    .hint { display: none; }
     .note { display: none; }
   }
 
@@ -265,23 +295,26 @@
 
 <main class="desk" id="desk">
   <header class="top">
-    <span class="brand">{{boom}}ticky</span>
+    <span class="brand">{{logo}}ticky</span>
     <a class="get" href="/download">Windows용 받기</a>
   </header>
 
   <!-- the middle -->
   <div class="center">
-    <span class="hint" aria-hidden="true">↓ 눌러 봐</span>
-    <button class="hero" type="button" id="hero" aria-label="티키 표정 바꾸기">
-      <span class="tk"><span class="say pop" id="hero-say">폼 미쳤다</span><span class="art" id="hero-art">{{cheer}}</span><span class="tag" id="hero-tag">내 종목 <b class="up">+6.8%</b></span></span>
-    </button>
-    <h1 class="mark">ticky</h1>
-    <p class="line">내 주식의 움직임을 전해 주는 데스크톱 펫</p>
-    <div class="actions">
-      <a class="big" href="/download"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기</a>
-      <span class="os">Windows 10 · 11 · 무료</span>
+    <div class="pet">
+      <span class="hint" aria-hidden="true">눌러 봐 →</span>
+      <button class="hero" type="button" id="hero" aria-label="티키 표정 바꾸기">
+        <span class="tk"><span class="say pop first" id="hero-say">폼 미쳤다</span><span class="art" id="hero-art">{{cheer}}</span><span class="tag" id="hero-tag">내 종목 <b class="up">+6.8%</b></span></span>
+      </button>
     </div>
-    <p class="motto">내 일에 집중하는 동안, 장 소식은 티키가 전해 줄게.</p>
+    <div class="copy">
+      <h1 class="mark" aria-label="ticky"><span style="--i:0" aria-hidden="true">t</span><span style="--i:1" aria-hidden="true">i</span><span style="--i:2" aria-hidden="true">c</span><span style="--i:3" aria-hidden="true">k</span><span style="--i:4" aria-hidden="true">y</span></h1>
+      <p class="line">내 주식의 움직임을 전해 주는 데스크톱 펫</p>
+      <div class="actions">
+        <a class="big" href="/download"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기</a>
+      </div>
+      <p class="motto">내 일에 집중하는 동안, 장 소식은 티키가 전해 줄게.</p>
+    </div>
   </div>
 
   <!-- Tickies on the taskbar -->
@@ -414,7 +447,6 @@
   <div class="end">
     <div class="one tk" aria-hidden="true"><span class="say">존버는 승리한다</span><span class="art">{{endtk}}</span></div>
     <a class="big" href="/download"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기</a>
-    <span class="os">Windows 10 · 11 · 무료</span>
     <p class="fine">티키의 말은 혼잣말이에요. 투자 조언이 아니에요.</p>
   </div>
 </div>
@@ -448,7 +480,7 @@
     const [k, pct, line] = MOODS[mi];
     heroArt.innerHTML = art[k];
     heroSay.textContent = line;
-    heroSay.classList.remove("pop"); void heroSay.offsetWidth; heroSay.classList.add("pop");
+    heroSay.classList.remove("pop", "first"); void heroSay.offsetWidth; heroSay.classList.add("pop");
     const tone = pct.startsWith("+") && k !== "calm" ? "up" : pct.startsWith("−") ? "down" : "";
     heroTag.innerHTML = `내 종목 <b class="${tone}">${pct}</b>`;
   });
