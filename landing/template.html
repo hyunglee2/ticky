@@ -223,7 +223,7 @@
   .taskbar .apps i.start::before, .taskbar .apps i.start::after { content: ""; background: var(--down); border-radius: 2px; }
   .taskbar .apps i.start { background-image: linear-gradient(var(--down), var(--down)), linear-gradient(var(--down), var(--down)); background-size: 9px 9px; background-repeat: no-repeat; background-position: 4px 15px, 15px 15px; }
   .taskbar .tray { display: flex; align-items: center; gap: 10px; }
-  .taskbar .tray svg { width: 20px; height: 24px; overflow: visible; }
+  .taskbar .tray img { width: 24px; height: 24px; display: block; }
   .taskbar .clock { text-align: right; line-height: 1.25; font-variant-numeric: tabular-nums; }
   .note { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 12px; z-index: 6; font-size: 12px; color: var(--muted); }
 
@@ -286,7 +286,7 @@
   </div>
   <div class="taskbar" aria-hidden="true">
     <div class="apps"><i class="start"></i><i></i><i></i><i></i></div>
-    <div class="tray">{{good}}<span class="clock" id="clock">오후 2:47<br>2026-12-02</span></div>
+    <div class="tray">{{logo}}<span class="clock" id="clock">오후 2:47<br>2026-12-02</span></div>
   </div>
 </main>
 

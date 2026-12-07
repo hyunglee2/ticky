@@ -143,7 +143,8 @@ const FONT = `"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-
       ? `<g transform="translate(${x} ${y})"><rect x="4" y="4" width="9.5" height="9.5" rx="2" fill="#3182f6"/><rect x="14.5" y="4" width="9.5" height="9.5" rx="2" fill="#3182f6"/><rect x="4" y="14.5" width="9.5" height="9.5" rx="2" fill="#3182f6"/><rect x="14.5" y="14.5" width="9.5" height="9.5" rx="2" fill="#3182f6"/></g>`
       : `<rect x="${x}" y="${y}" width="28" height="28" rx="7" fill="#e4e7ee"/>`;
   }).join("");
-  const tray = place(draw("good", "up"), W - 132, H - BAR / 2 - 13, 20) +
+  const icon = readFileSync(join(here, "../src-tauri/icons/64x64.png")).toString("base64");
+  const tray = `<image href="data:image/png;base64,${icon}" x="${W - 136}" y="${H - BAR / 2 - 12}" width="24" height="24"/>` +
     `<text x="${W - 18}" y="${H - BAR / 2 - 2}" text-anchor="end" class="clock">오후 2:47</text>` +
     `<text x="${W - 18}" y="${H - BAR / 2 + 13}" text-anchor="end" class="clock">2026-12-02</text>`;
 
@@ -208,4 +209,30 @@ ${body}
 `;
   writeFileSync(join(here, "moods.svg"), svg);
 }
-console.log("docs/street.svg, docs/moods.svg");
+/* outfits: a few of the costumes, each on its own Ticky */
+{
+  const looks = [
+    ["happy", "up", "산타 모자", { head: "santa" }], ["cheer", "up", "왕관", { head: "crown" }],
+    ["good", "up", "붕어빵 탈", { head: "bungeo" }], ["calm", "flat", "고양이 모자", { head: "cathat", neck: "scarf" }],
+    ["happy", "up", "트리 옷", { body: "tree" }], ["calm", "flat", "군고구마 옷", { body: "goguma" }],
+    ["good", "up", "하트 선글라스", { face: "heart" }], ["calm", "flat", "헤드셋", { head: "headset", neck: "necktie" }],
+    ["sulky", "down", "존버 머리띠", { head: "jonber" }],
+  ];
+  const CELL = 96, W = CELL * looks.length, SIZE = 70, H = 140;
+  let body = "";
+  looks.forEach(([m, tone, name, outfit], i) => {
+    body += place(draw(m, tone, name, outfit), i * CELL + (CELL - SIZE) / 2, 22, SIZE);
+    body += `<text x="${i * CELL + CELL / 2}" y="126" text-anchor="middle" class="n">${name}</text>`;
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+<style>
+svg{${COLORS}}
+.n{font:700 13.5px ${FONT};fill:#1f1f1f}
+svg svg > g{animation:none}
+</style>
+${body}
+</svg>
+`;
+  writeFileSync(join(here, "outfits.svg"), svg);
+}
+console.log("docs/street.svg, docs/moods.svg, docs/outfits.svg");

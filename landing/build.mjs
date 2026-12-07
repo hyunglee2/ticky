@@ -35,6 +35,8 @@ const art = {
   w5: draw("good", "up", "붕어빵 탈 쓴 티키", undefined, { head: "bungeo" }),
   // the one at the end
   endtk: draw("good", "up", "존버 머리띠 한 티키", undefined, { head: "jonber" }),
+  // the app icon, sitting in the taskbar tray as it does on Windows
+  logo: `<img src="data:image/png;base64,${readFileSync(join(here, "../src-tauri/icons/64x64.png")).toString("base64")}" alt="">`,
 };
 
 const html = readFileSync(join(here, "template.html"), "utf8").replace(/\{\{(\w+)\}\}/g, (_, k) => {
