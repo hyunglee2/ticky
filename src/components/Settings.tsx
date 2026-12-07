@@ -237,7 +237,7 @@ export function Settings({ bridge, onClose }: { bridge?: Bridge; onClose?: () =>
                 </p>
               </div>
             ) : (
-              <p className="set-hint">실제 시세는 데스크톱 앱에서만 받아요.</p>
+              <p className="set-hint">실제 시세는 데스크톱 앱에서만 볼 수 있어요.</p>
             )}
           </>
         )}

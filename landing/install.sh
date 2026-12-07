@@ -8,7 +8,10 @@ HERE=$(dirname "$0")
 DOWNLOAD=https://github.com/hyunglee2/ticky/releases/latest/download/ticky-setup.exe
 
 install -m 644 "$HERE/index.html" "$ROOT/index.html"
-if [ -f "$HERE/og.png" ]; then install -m 644 "$HERE/og.png" "$ROOT/og.png"; fi
+# the preview picture, tab icons and files for search engines, whichever were uploaded
+for f in og.png favicon.svg favicon.ico apple-touch-icon.png robots.txt sitemap.xml; do
+  if [ -f "$HERE/$f" ]; then install -m 644 "$HERE/$f" "$ROOT/$f"; fi
+done
 
 BACKUP="$SITE.bak-$(date +%Y%m%d%H%M)"
 cp "$SITE" "$BACKUP"

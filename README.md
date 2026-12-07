@@ -86,7 +86,7 @@
 
 ## 개발
 
-[Tauri 2](https://tauri.app)(Rust)와 React 19, TypeScript, Vite로 만들었습니다. 시세는 네이버 증권(국내), Yahoo Finance(미국), 한국투자증권 Open API(미국 주간거래)에서 받습니다.
+[Tauri 2](https://tauri.app)(Rust)와 React 19, TypeScript, Vite로 만들었습니다. 시세는 네이버 증권(국내), Yahoo Finance(미국), 한국투자증권 Open API(미국 주간거래)에서 가져옵니다.
 
 필요 환경: Node.js, Rust, [Tauri 사전 요구 사항](https://tauri.app/start/prerequisites/)
 
@@ -131,7 +131,7 @@ scripts/        릴리스 스크립트
 - [Pretendard](https://github.com/orioncactus/pretendard): 앱 본문
 - [IBM Plex Sans KR](https://fonts.google.com/specimen/IBM+Plex+Sans+KR): 랜딩페이지 본문
 
-시세 데이터는 네이버 증권, Yahoo Finance, 한국투자증권 Open API에서 받습니다.
+시세 데이터는 네이버 증권, Yahoo Finance, 한국투자증권 Open API에서 가져옵니다.
 
 ## 라이선스
 

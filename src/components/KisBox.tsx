@@ -5,7 +5,7 @@ import type { LiveStatus } from "../market/types";
 // "auth: …" / "network: …" / "rate-limit" from the Rust side → a sentence for the user
 const reason = (e: unknown) => {
   const s = String(e);
-  if (s === "rate-limit") return "1분 뒤에 다시 시도해 주세요 (토큰은 1분에 한 번 받아요)";
+  if (s === "rate-limit") return "1분 뒤에 다시 시도해 주세요 (토큰은 1분에 한 번만 발급돼요)";
   if (s.startsWith("auth: ")) return s.slice(6);
   if (s.startsWith("store: ")) return s.slice(7);
   return "연결하지 못했어요. 인터넷 연결을 확인해 주세요";

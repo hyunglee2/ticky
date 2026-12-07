@@ -1,7 +1,7 @@
 // Builds the landing page: draws the Tickies with the app's own art (src/ticky/art.ts) and
 // fills each {{key}} in template.html with one. Output: landing/dist/index.html
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -45,6 +45,8 @@ const html = readFileSync(join(here, "template.html"), "utf8").replace(/\{\{(\w+
 });
 mkdirSync(join(here, "dist"), { recursive: true });
 writeFileSync(join(here, "dist/index.html"), html);
-// the link preview picture (og:image)
+// the link preview picture (og:image), the tab icon (the app's logo) and the files in public/ (icons, robots.txt, sitemap.xml)
 copyFileSync(join(here, "og.png"), join(here, "dist/og.png"));
+copyFileSync(join(here, "../design/ticky-logo.svg"), join(here, "dist/favicon.svg"));
+for (const f of readdirSync(join(here, "public"))) copyFileSync(join(here, "public", f), join(here, "dist", f));
 console.log("landing/dist/index.html", html.length);

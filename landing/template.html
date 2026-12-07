@@ -3,16 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="주식 등락률에 따라 표정이 바뀌는 캔들 캐릭터 티키가 바탕화면을 걸어 다녀요.">
-<title>ticky</title>
+<title>ticky - 내 주식의 움직임을 전해 주는 데스크톱 펫</title>
+<meta name="description" content="관심 종목마다 캔들 캐릭터 티키가 바탕화면 아래를 걸어 다니며, 등락률에 따라 표정과 말로 내 주식의 움직임을 전해 줘요. 국내·미국 주식 지원, 무료 Windows 앱.">
+<link rel="canonical" href="https://ticky.coreluma.kr/">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="ticky">
+<meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://ticky.coreluma.kr/">
-<meta property="og:title" content="ticky">
-<meta property="og:description" content="내 주식의 움직임을 전해 주는 데스크톱 펫">
+<meta property="og:title" content="ticky - 내 주식의 움직임을 전해 주는 데스크톱 펫">
+<meta property="og:description" content="관심 종목마다 캔들 캐릭터 티키가 바탕화면 아래를 걸어 다니며, 등락률에 따라 표정과 말로 내 주식의 움직임을 전해 줘요.">
 <meta property="og:image" content="https://ticky.coreluma.kr/og.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="ticky 로고와 바탕화면 아래를 걷는 캔들 캐릭터 티키들">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ticky - 내 주식의 움직임을 전해 주는 데스크톱 펫">
+<meta name="twitter:description" content="관심 종목마다 캔들 캐릭터 티키가 바탕화면 아래를 걸어 다니며, 등락률에 따라 표정과 말로 내 주식의 움직임을 전해 줘요.">
+<meta name="twitter:image" content="https://ticky.coreluma.kr/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ticky",
+  "alternateName": "티키",
+  "description": "관심 종목마다 캔들 캐릭터 티키가 바탕화면 아래를 걸어 다니며, 등락률에 따라 표정과 말로 내 주식의 움직임을 전해 주는 데스크톱 펫",
+  "url": "https://ticky.coreluma.kr/",
+  "downloadUrl": "https://ticky.coreluma.kr/download",
+  "image": "https://ticky.coreluma.kr/og.png",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "inLanguage": "ko",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -415,7 +444,7 @@
   <section class="band split flip" aria-labelledby="h-mode">
     <div>
       <h2 id="h-mode">출근시키거나, 퇴근시키거나</h2>
-      <p class="sub">티키가 돌아다니는 게 신경 쓰이면 퇴근시켜요. 한 명씩 사라지고 오른쪽 아래에 시세만 남아요. 국내는 7초, 미국은 15초마다 새로 받아요.</p>
+      <p class="sub">티키가 돌아다니는 게 신경 쓰이면 퇴근시켜요. 한 명씩 사라지고 오른쪽 아래에 시세만 남아요. 국내 주식은 7초, 미국 주식은 15초마다 시세가 업데이트돼요.</p>
       <div class="switch" role="group" aria-label="출근 퇴근 바꾸기">
         <button type="button" data-mode="on" aria-pressed="true">티키 출근</button>
         <button type="button" data-mode="off" aria-pressed="false">티키 퇴근</button>
@@ -439,7 +468,7 @@
       <div><dt>전체 화면</dt><dd>영상이나 게임을 켜면 알아서 비켜요</dd></div>
       <div><dt>장 마감</dt><dd>장이 끝나면 잠들고, 장전·장후에 깰지 고를 수 있어요</dd></div>
       <div><dt>자동 시작</dt><dd>Windows를 켜면 티키도 출근해요</dd></div>
-      <div><dt>주간거래</dt><dd>한국 낮 시간 미국 주식은 내 앱키로 받아요. 앱키는 Windows 자격 증명에만 보관해요</dd></div>
+      <div><dt>주간거래</dt><dd>한국 낮 시간에 미국 주식 시세를 보려면 한국투자증권 앱키가 필요해요. 앱키는 Windows 자격 증명에만 보관해요</dd></div>
       <div><dt>휴장일</dt><dd>주말과 휴장일엔 깜짝 반응을 끄고 쉬어요</dd></div>
     </dl>
   </section>
