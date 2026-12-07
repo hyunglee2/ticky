@@ -255,6 +255,50 @@
   .end .one svg { width: 96px; height: 112px; overflow: visible; display: block; }
   .end .one .say { font-size: 20px; bottom: calc(100% - 16px); }
   .end .fine { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  /* footer: the name, a few links, the license */
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 24px; padding: 22px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+    border-top: 1.5px solid var(--line); font-size: 14px; color: var(--muted); }
+  .foot .brand { font-size: 18px; color: var(--ink); }
+  .foot .brand img { width: 24px; height: 24px; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .foot a, .foot nav button { color: inherit; text-decoration: none; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .foot a:hover, .foot nav button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .foot small { margin-left: auto; font-size: 13px; }
+  /* 문의하기: a form in a dialog; the message goes by mail through the bripick feedback endpoint */
+  .ask { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 26px 26px 24px; border: 2.5px solid var(--ink); border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 6px 0 var(--ink); }
+  .ask::backdrop { background: rgba(31, 31, 31, 0.35); }
+  .ask[open] { animation: pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  .ask h2 { margin: 0; font: 700 28px/1.2 var(--hand); }
+  .ask .ask-sub { margin: 6px 0 18px; font-size: 14px; color: var(--muted); }
+  .ask-x { position: absolute; top: 14px; right: 14px; margin: 0; }
+  .ask-x button { width: 34px; height: 34px; font: 400 24px/1 var(--body); color: var(--muted); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+  .ask-x button:hover { background: var(--line); color: var(--ink); }
+  #ask-form { display: grid; gap: 14px; }
+  #ask-form[hidden] { display: none; }
+  #ask-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+  #ask-form label em, #ask-form label small { font-style: normal; font-weight: 500; font-size: 12px; color: var(--muted); }
+  #ask-form label em { color: var(--up); }
+  #ask-form select, #ask-form textarea, #ask-form input { width: 100%; box-sizing: border-box; padding: 10px 12px; font: 400 15px/1.5 var(--body); color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 12px; }
+  #ask-form textarea { resize: vertical; min-height: 120px; }
+  /* our own arrow, so it sits as far in from the edge as the text does */
+  #ask-form select { appearance: none; padding-right: 40px; cursor: pointer;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%231f1f1f%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px; }
+  #ask-form select:focus, #ask-form textarea:focus, #ask-form input:focus { outline: none; border-color: var(--ink); }
+  .ask-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .ask-err { margin: 0; font-size: 13px; color: var(--up); }
+  .ask-note { margin: 0; font-size: 12px; color: var(--muted); }
+  .ask-send { justify-self: stretch; width: 100%; padding: 12px; font: 600 16px/1 var(--body); color: #fff; background: var(--up); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ink); cursor: pointer; transition: translate 0.1s, box-shadow 0.1s; }
+  .ask-send:hover { translate: 0 -1px; box-shadow: 0 5px 0 var(--ink); }
+  .ask-send:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ink); }
+  .ask-send:disabled { opacity: 0.6; cursor: default; }
+  .ask-done { display: grid; justify-items: center; gap: 8px; text-align: center; padding-top: 4px; }
+  .ask-done[hidden] { display: none; }
+  .ask-done .art svg { width: 76px; height: 88px; overflow: visible; display: block; }
+  .ask-done strong { font: 700 24px/1.2 var(--hand); }
+  .ask-done p { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+  .ask-done form { width: 100%; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .ask[open] { animation: none; } }
+  @media (max-width: 700px) { .foot { flex-direction: column; align-items: flex-start; } .foot small { margin-left: 0; } }
   /* coming into view: the Ticky drops in and lands, says its line, the button rises; then it keeps
      pumping itself up now and then, and gets excited while the button is hovered */
   .end .one .art { display: block; transform-origin: 50% 100%; }
@@ -327,6 +371,13 @@
   .street { position: absolute; left: 0; right: 0; bottom: 48px; height: 160px; z-index: 4; pointer-events: none; }
   .walker { position: absolute; left: 0; bottom: 0; pointer-events: auto; cursor: pointer; will-change: transform; }
   .walker .art svg { width: 84px; height: 98px; overflow: visible; display: block; }
+  @media (max-width: 600px) { .walker .tk, #mode .tk > * { zoom: 0.8; } }  /* phones: a little smaller, so three fit side by side */
+  /* phones: name over %, so a tag is no wider than its Ticky and they have room to walk (the 장전 badge sits this one out) */
+  @media (max-width: 600px) {
+    .walker .tag, #mode .tk .tag { text-align: center; line-height: 1.25; padding-block: 2px; }
+    .walker .tag b, #mode .tk .tag b { display: block; }
+    .walker .tag .session { display: none; }
+  }
   .walker .art { transition: scale 0.15s; }
   .walker[data-dir="-1"] .art, .stage .tk[data-dir="-1"] .art { scale: -1 1; }
   /* writing on an outfit (존버 머리띠) flips back so it still reads the right way round */
@@ -542,7 +593,45 @@
     <a class="big" href="/download"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기</a>
     <p class="fine">티키의 말은 혼잣말이에요. 투자 조언이 아니에요.</p>
   </div>
+
+  <footer class="foot">
+    <span class="brand">{{logo}}ticky</span>
+    <nav aria-label="바로가기">
+      <a href="/download">내려받기</a>
+      <a href="https://github.com/hyunglee2/ticky">GitHub</a>
+      <a href="https://github.com/hyunglee2/ticky/releases">업데이트 기록</a>
+      <button type="button" id="ask-open">문의하기</button>
+    </nav>
+    <small>© 2026 hyunglee2 · MIT 라이선스</small>
+  </footer>
 </div>
+
+<dialog class="ask" id="ask" aria-labelledby="ask-title">
+  <form method="dialog" class="ask-x"><button aria-label="닫기">×</button></form>
+  <h2 id="ask-title">티키에게 하고 싶은 말</h2>
+  <p class="ask-sub">불편한 점이나 있었으면 하는 기능을 편하게 남겨 주세요.</p>
+  <form id="ask-form">
+    <label><span>문의 유형</span>
+      <select name="type"><option value="bug">오류 제보</option><option value="suggestion" selected>기능 제안</option><option value="question">기타 문의</option></select>
+    </label>
+    <label><span>내용 <em>필수</em></span>
+      <textarea name="message" required minlength="5" maxlength="3000" rows="6" placeholder="어떤 점이 불편했는지, 무엇이 있었으면 하는지 알려 주세요."></textarea>
+    </label>
+    <label><span>답변받을 이메일 <small>선택</small></span>
+      <input name="email" type="email" maxlength="254" placeholder="name@example.com">
+    </label>
+    <label class="ask-trap" aria-hidden="true">웹사이트 <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+    <p class="ask-err" role="alert" hidden></p>
+    <p class="ask-note">오류 확인을 위해 지금 보는 페이지 주소와 브라우저 정보가 함께 전송돼요.<br>비방이나 욕설이 담긴 글은 신고될 수 있어요.</p>
+    <button class="ask-send" type="submit">보내기</button>
+  </form>
+  <div class="ask-done" role="status" hidden>
+    <span class="art">{{good}}</span>
+    <strong>잘 받았어요, 고마워요!</strong>
+    <p>읽어 보고 더 나은 티키를 만드는 데 쓸게요.</p>
+    <form method="dialog"><button class="ask-send">닫기</button></form>
+  </div>
+</dialog>
 
 <template id="tpl-moods">
   <div data-k="boom">{{boom}}</div><div data-k="cheer">{{cheer}}</div><div data-k="happy">{{happy}}</div>
@@ -600,9 +689,17 @@
     el, mood: el.dataset.mood, speed: +el.dataset.speed, dir: i % 2 ? -1 : 1,
     x: 0, rest: 0, sayT: 0, bubble: null,
   }));
+  // how many walk depends on the width (about one per 190px, 3 to 5). Who stays on a narrow screen, in order:
+  const KEEP = [1, 0, 4, 3, 2];  // SK하이닉스, SOXL, KODEX 200, GGLL, TSLA
+  let shown = [], sw = 0;
   const place = () => {
-    const w = street.clientWidth;
-    walkers.forEach((k, i) => { k.x = (w - 100) * (0.04 + i * 0.22) + Math.random() * 40; });
+    sw = street.clientWidth;
+    const n = Math.max(3, Math.min(walkers.length, Math.floor(sw / 190)));
+    const keep = new Set(KEEP.slice(0, n));
+    walkers.forEach((k, i) => { k.el.hidden = !keep.has(i); k.i = i; });
+    shown = walkers.filter((k, i) => keep.has(i));
+    const slot = (sw - 20) / n;  // start spread out, one to a slot
+    shown.forEach((k, i) => { k.w = k.el.offsetWidth; k.x = 10 + slot * i + Math.max(0, slot - k.w) / 2; });
   };
   place();
   const UNITS_TO_PX = 84 / 120; // the drawing here is 84px wide for 120 SVG units
@@ -624,20 +721,22 @@
   let last = performance.now();
   const frame = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const w = street.clientWidth;
-    for (const k of walkers) {
+    for (const k of shown) {
       if (k.sayT > 0) { k.sayT -= dt * 1000; if (k.sayT <= 0 && k.bubble) k.bubble.hidden = true; }
       if (k.rest > 0) { k.rest -= dt * 1000; }
       else if (!reduce) {
         k.x += k.dir * k.speed * dt;
+        // the whole street is theirs, walking past each other is fine; at the ends they turn round
         if (k.x < 10) { k.x = 10; k.dir = 1; }
-        if (k.x > w - 100) { k.x = w - 100; k.dir = -1; }
+        if (k.x > sw - 10 - k.w) { k.x = sw - 10 - k.w; k.dir = -1; }
         if (Math.random() < dt * 0.25) {
           k.rest = 1500 + Math.random() * 2500;
           if (Math.random() < 0.7) say(k, pick(LINES[k.mood]), 2400);
           if (Math.random() < 0.4) k.dir = -k.dir;
         }
       }
+    }
+    for (const k of shown) {
       k.el.dataset.dir = k.dir;
       k.el.dataset.walking = k.rest > 0 || reduce || !k.speed ? "0" : "1";
       k.el.style.transform = `translateX(${k.x}px)`;
@@ -645,7 +744,8 @@
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  addEventListener("resize", () => { const w = street.clientWidth; walkers.forEach((k) => (k.x = Math.min(k.x, w - 100))); });
+  let lastW = street.clientWidth;
+  addEventListener("resize", () => { if (street.clientWidth !== lastW) { lastW = street.clientWidth; place(); } });
 })();
 </script>
 <script>
@@ -963,6 +1063,33 @@
   addEventListener("resize", () => { drawChart(); placeRider(); });
   io.observe(chart);
 
+  // 문의하기: the footer opens a form; the message is mailed through the bripick feedback endpoint
+  const ask = document.getElementById("ask"), askForm = document.getElementById("ask-form"), askDone = ask.querySelector(".ask-done");
+  const askErr = ask.querySelector(".ask-err"), askSend = askForm.querySelector(".ask-send");
+  document.getElementById("ask-open").addEventListener("click", () => {
+    askForm.hidden = false; askDone.hidden = true; askErr.hidden = true;
+    ask.showModal();
+  });
+  ask.addEventListener("click", (e) => { if (e.target === ask) ask.close(); });  // a click on the dimmed backdrop closes it
+  askForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = new FormData(askForm);
+    askSend.disabled = true; askSend.textContent = "보내는 중…"; askErr.hidden = true;
+    try {
+      const res = await fetch("https://bripick.coreluma.kr/api/feedback", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: data.get("type"), message: data.get("message"), email: data.get("email"), website: data.get("website"), pageUrl: location.href }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(body?.error?.message || "보내지 못했어요. 잠시 후 다시 해 주세요.");
+      askForm.reset(); askForm.hidden = true; askDone.hidden = false;
+    } catch (err) {
+      askErr.textContent = err instanceof TypeError ? "보내지 못했어요. 잠시 후 다시 해 주세요." : err.message; askErr.hidden = false;
+    } finally {
+      askSend.disabled = false; askSend.textContent = "보내기";
+    }
+  });
+
   // the end: plays its entrance once it scrolls into view
   const end = document.querySelector(".end");
   end.classList.add("wait");
@@ -1034,20 +1161,28 @@
   };
   btns.forEach((b) => b.addEventListener("click", () => { auto = false; setMode(b.dataset.mode); }));
   let flip = 0;
+  // all three, spread out to start with; they share the whole floor
+  let mw = 0;
+  const fit = () => {
+    mw = mode.clientWidth;
+    const slot = (mw - 16) / kids.length;  // start spread out, one to a slot
+    kids.forEach((k, i) => { k.on = true; k.w = k.el.offsetWidth; k.x = 8 + slot * i + Math.max(0, slot - k.w) / 2; });
+  };
   const modeStep = (dt) => {
-    const w = mode.clientWidth;
+    if (mode.clientWidth !== mw) fit();
     if (auto) { flip += dt; if (flip > 5) { flip = 0; setMode(mode.dataset.mode === "on" ? "off" : "on"); } }
-    for (const k of kids) {
+    const on = kids.filter((k) => k.on);
+    for (const k of on) {
       if (k.rest > 0) k.rest -= dt;
       else {
-        // each keeps to its own stretch of the floor, so their name tags never pile up
-        const lane = (w - 20) / kids.length, lo = 10 + k.i * lane, hi = lo + lane - 100;
-        if (k.x < 0) k.x = lo + (hi - lo) / 2;
+        // the whole floor is theirs, walking past each other is fine; at the ends they turn round
         k.x += k.dir * k.speed * dt;
-        if (k.x < lo) { k.x = lo; k.dir = 1; }
-        if (k.x > hi) { k.x = Math.max(lo, hi); k.dir = -1; }
+        if (k.x < 8) { k.x = 8; k.dir = 1; }
+        if (k.x > mw - 8 - k.w) { k.x = mw - 8 - k.w; k.dir = -1; }
         if (Math.random() < dt * 0.3) { k.rest = 0.6 + Math.random(); if (Math.random() < 0.4) k.dir = -k.dir; }
       }
+    }
+    for (const k of on) {
       k.el.dataset.walking = k.rest > 0 ? "0" : "1";
       k.el.dataset.dir = k.dir;
       k.el.style.transform = "translateX(" + k.x.toFixed(1) + "px)";
