@@ -7,6 +7,7 @@
 <meta name="description" content="관심 종목마다 캔들 캐릭터 티키가 바탕화면 아래를 걸어 다니며, 등락률에 따라 표정과 말로 내 주식의 움직임을 전해 줘요. 국내·미국 주식 지원, 무료 Windows 앱.">
 <link rel="canonical" href="https://ticky.coreluma.kr/">
 <meta name="google-site-verification" content="cCdE5HsTeiotKSfxAVwgnsmXCaFmO6PzxXv6RqahFVI">
+<meta name="naver-site-verification" content="c2002d6cd787aca9bce57b48395cb5da30e42969">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -165,23 +166,62 @@
   .scene .tk { position: absolute; left: 0; bottom: 30px; will-change: transform; }
   .scene .tk .art svg { width: 74px; height: 86px; overflow: visible; display: block; }
   .scene .say { font-size: 17px; }
+  /* small talk: two scenes, one above the other; when the two meet they hop once */
+  .scenes { display: grid; gap: 16px; }
+  .scene.talk { height: 220px; }
+  .scene .tk.greet .art svg { animation: greet 0.45s ease-out; }
+  /* the opposite twins: a spark between them, and they bristle while they bicker */
+  .scene .zap { position: absolute; left: 50%; bottom: 96px; width: 34px; height: 34px; translate: -50% 0; opacity: 0; scale: 0.3; transition: opacity 0.15s, scale 0.25s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  .scene .zap.on { opacity: 1; scale: 1; animation: zap 0.3s steps(2) infinite; }
+  @keyframes zap { 50% { rotate: 14deg; } }
+  .scene .tk.spat .art svg { animation: spat 0.16s linear infinite; }
+  @keyframes spat { 50% { transform: translateY(-2px); } }
+  @keyframes greet { 40% { transform: translateY(-16px); } }
 
-  /* mood: the nine faces in a row, tap one to hear it */
-  .moods { margin-top: 40px; overflow-x: auto; padding: 46px 0 6px; }
-  .moods ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); align-items: end; }
-  .mood { position: relative; display: grid; justify-items: center; gap: 2px; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
-  .mood .art svg { width: 78px; height: 91px; overflow: visible; display: block; transition: translate 0.15s; }
-  .mood:hover .art svg { translate: 0 -4px; }
-  .mood .say { bottom: calc(100% - 20px); }
-  .mood-l b { display: block; font: 700 21px/1.1 var(--hand); }
-  .mood-l small { font: 500 12.5px var(--latin); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .meter { height: 10px; border-radius: 99px; border: 2px solid var(--ink);
-    background: linear-gradient(90deg, var(--up), #ffa3ab 33%, var(--flat) 50%, #a9cbfb 67%, var(--down)); }
-  .moods-in { min-width: 880px; display: grid; }
-  .moods-in .meter { order: 2; margin: 4px 0 0; }
-  .moods-in .labels { order: 3; display: grid; grid-template-columns: repeat(9, 1fr); margin-top: 10px; text-align: center; }
-  .siren { margin-top: 18px; font-size: 15px; color: var(--muted); }
-  .siren b { color: var(--ink); font-weight: 600; }
+  /* mood: one Ticky walks along a day's price line as you scroll; its face follows the line's height */
+  /* the chart stays on screen while you scroll through .mood-run; that scroll is the Ticky's day */
+  .mood-run { overflow-x: clip; }  /* the Ticky at the right end of the line must not widen the page (clip, unlike hidden, keeps the sticky pin working) */
+  .mood-run::after { content: ""; display: block; height: 1500px; }  /* scroll room; a sticky box only sticks inside its parent's content */
+  .mood-pin { position: sticky; top: max(12px, calc(50vh - 330px)); }  /* heading, line, chart and faces stay together */
+  .chart { position: relative; margin-top: 28px; height: clamp(240px, calc(100vh - 330px), 400px); border-bottom: 2.5px solid var(--ink); touch-action: pan-y; }
+  .chart svg.plot { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .chart .zero { stroke: #c9ccd3; stroke-width: 1.5; stroke-dasharray: 5 6; }
+  .chart .grid { stroke: #eef0f3; stroke-width: 1; }
+  .chart .ax { font: 500 12px var(--latin); fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart .price { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .gain { fill: var(--up); opacity: 0.13; }
+  .chart .loss { fill: var(--down); opacity: 0.13; }
+  .chart .times { position: absolute; left: 40px; right: 40px; bottom: -26px; display: flex; justify-content: space-between; font: 500 12px var(--latin); color: var(--muted); }
+  .rider { position: absolute; left: 0; top: 0; width: 0; z-index: 2; cursor: pointer; will-change: transform; }
+  .rider .tk { translate: -50% calc(-100% + 18px); }  /* feet on the line; the name tag hangs below it */
+  .rider .art { display: block; transform-origin: 50% 100%; transition: rotate 0.2s; }
+  .rider .art svg { width: 72px; height: 84px; overflow: visible; display: block; }
+  .rider[data-dir="-1"] .art { scale: -1 1; }
+  .rider[data-dir="-1"] .art .readable { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }
+  .rider .tag { font-size: 13px; }
+  .rider .say { font-size: 19px; }
+  .faces { margin: 46px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .faces li { padding: 3px 9px 2px; border: 2px solid var(--line); border-radius: 99px; font: 500 12px var(--body); color: var(--muted); transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .faces li b { font: 700 15px/1 var(--hand); color: var(--ink); margin-right: 5px; }
+  .faces li.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .faces li.on b { color: #fff; }
+  @media (max-width: 700px) { .chart { height: clamp(220px, calc(100vh - 430px), 320px); } .rider .art svg { width: 56px; height: 65px; } }
+  /* 비상: after the day, a big siren Ticky steps out in front of the chart */
+  .alert { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; pointer-events: none; visibility: hidden; }
+  .alert.on { visibility: visible; }
+  .alert .hero-alarm { scale: calc(0.3 + var(--g, 0) * 0.7); opacity: var(--g, 0); transform-origin: 50% 80%; }
+  .alert .art svg { width: min(200px, 26vh); aspect-ratio: 120 / 140; height: auto; overflow: visible; display: block; }
+  .alert .say { font-size: 30px; padding: 4px 16px 2px; }
+  .alert .siren { margin: 14px 0 0; padding: 8px 16px 7px; font: 500 17px/1.5 var(--body); color: var(--ink); background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; text-align: center;
+    opacity: var(--c, 0); translate: 0 calc((1 - var(--c, 0)) * 12px); }
+  .alert .siren b { color: var(--up); font-weight: 700; }
+  .beam { animation: flash 0.5s steps(1) infinite; }
+  @keyframes flash { 0% { opacity: 1; } 50% { opacity: 0; } }
+  .beam-r { animation-delay: -0.25s; }
+  .waves { animation: waves 0.6s ease-out infinite; }
+  @keyframes waves { 0% { opacity: 0.2; } 40% { opacity: 1; } 100% { opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) { .beam, .waves { animation: none; } }
+  @media (max-width: 700px) { .alert .say { font-size: 24px; } .alert .siren { font-size: 15px; } }
 
   /* games: the two live demos, bigger, no window around them */
   .games { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
@@ -215,6 +255,33 @@
   .end .one svg { width: 96px; height: 112px; overflow: visible; display: block; }
   .end .one .say { font-size: 20px; bottom: calc(100% - 16px); }
   .end .fine { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  /* coming into view: the Ticky drops in and lands, says its line, the button rises; then it keeps
+     pumping itself up now and then, and gets excited while the button is hovered */
+  .end .one .art { display: block; transform-origin: 50% 100%; }
+  .end.wait .one .art, .end.wait .one .say, .end.wait .big, .end.wait .fine { opacity: 0; }
+  .end.in .one .art { animation: land 0.85s both, pump 3.2s 1.6s ease-in-out infinite; }
+  .end.in .one .say { animation: pop 0.3s 0.75s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+  .end.in .big { animation: rise 0.5s 0.95s both; }
+  .end.in .fine { animation: fade 0.5s 1.25s both; }
+  .end.in:has(.big:hover) .one .art { animation: cheer 0.42s ease-in-out infinite; }
+  @keyframes land {
+    0%   { transform: translateY(-220px); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4); }
+    15%  { opacity: 1; }
+    58%  { transform: translateY(0) scale(1.18, 0.8); animation-timing-function: ease-out; }
+    76%  { transform: translateY(-14px) scale(0.94, 1.07); animation-timing-function: ease-in; }
+    90%  { transform: translateY(0) scale(1.04, 0.96); }
+    100% { transform: none; }
+  }
+  @keyframes pump {  /* two quick hops, then a rest */
+    0%, 30%, 100% { transform: none; }
+    5%  { transform: translateY(0) scale(1.08, 0.92); }
+    10% { transform: translateY(-16px) scale(0.96, 1.05); }
+    15% { transform: translateY(0) scale(1.08, 0.92); }
+    20% { transform: translateY(-10px) scale(0.97, 1.03); }
+    25% { transform: translateY(0) scale(1.04, 0.96); }
+  }
+  @keyframes cheer { 0%, 100% { transform: translateY(0) scale(1.06, 0.94); } 50% { transform: translateY(-18px) scale(0.96, 1.05); } }
+  @media (prefers-reduced-motion: reduce) { .end.wait .one .art, .end.wait .one .say, .end.wait .big, .end.wait .fine { opacity: 1; } .end.in .one .art, .end.in .one .say, .end.in .big, .end.in .fine { animation: none !important; } }
 
   .stage { position: relative; height: 210px; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }
   .stage .tk { position: absolute; left: 0; bottom: 6px; will-change: transform; }
@@ -363,47 +430,43 @@
 
 <div class="below">
   <section class="band" aria-labelledby="h-moods">
+    <div class="mood-run" id="mood-run"><div class="mood-pin">
     <h2 id="h-moods">오늘 등락률이 그대로 표정이 돼요</h2>
-    <p class="sub">많이 오를수록 키가 크고 들썩이고, 많이 내리면 녹아내리거나 펑 터져요. 눌러 보면 한마디씩 해요.</p>
-    <div class="moods">
-      <div class="moods-in">
-        <ol>
-          <li><button class="mood" type="button" data-line="미쳐따"><span class="art">{{boom}}</span></button></li>
-          <li><button class="mood" type="button" data-line="폼 미쳤다"><span class="art">{{cheer}}</span></button></li>
-          <li><button class="mood" type="button" data-line="가즈아"><span class="art">{{happy}}</span></button></li>
-          <li><button class="mood" type="button" data-line="그린그린"><span class="art">{{good}}</span></button></li>
-          <li><button class="mood" type="button" data-line="노잼"><span class="art">{{calm}}</span></button></li>
-          <li><button class="mood" type="button" data-line="ㄱㅊㄱㅊ"><span class="art">{{sulky}}</span></button></li>
-          <li><button class="mood" type="button" data-line="레드레드"><span class="art">{{sad}}</span></button></li>
-          <li><button class="mood" type="button" data-line="바닥이 어디야"><span class="art">{{melt}}</span></button></li>
-          <li><button class="mood" type="button" data-line="환불해줘;;"><span class="art">{{blast}}</span></button></li>
-        </ol>
-        <div class="meter" aria-hidden="true"></div>
-        <div class="labels">
-          <div class="mood-l"><b class="ml">폭등</b><small>+10%~</small></div>
-          <div class="mood-l"><b class="ml">환호</b><small>+5~10%</small></div>
-          <div class="mood-l"><b class="ml">신남</b><small>+2~5%</small></div>
-          <div class="mood-l"><b class="ml">기분 좋음</b><small>+0.5~2%</small></div>
-          <div class="mood-l"><b class="ml">평온</b><small>±0.5%</small></div>
-          <div class="mood-l"><b class="ml">시무룩</b><small>−0.5~2%</small></div>
-          <div class="mood-l"><b class="ml">울상</b><small>−2~5%</small></div>
-          <div class="mood-l"><b class="ml">대성통곡</b><small>−5~10%</small></div>
-          <div class="mood-l"><b class="ml">폭락</b><small>~−10%</small></div>
-        </div>
-      </div>
+    <p class="sub">많이 오를수록 키가 크고 들썩이고, 많이 내리면 녹아내리거나 펑 터져요. 스크롤하면 티키가 하루치 주가를 따라 걸어요.</p>
+    <div class="chart" id="mood-chart" role="img" aria-label="하루 동안 등락률이 오르내리고 티키가 그 선을 따라 걸으며 표정이 바뀌는 차트">
+      <svg class="plot" aria-hidden="true"></svg>
+      <div class="rider" id="rider" aria-hidden="true"><span class="tk"><span class="say" hidden></span><span class="art"></span><span class="tag"></span></span></div>
+      <div class="times" aria-hidden="true"><span>09:00</span><span>11:00</span><span>13:00</span><span>15:30</span></div>
     </div>
-    <p class="siren"><b>5분 안에 3% 넘게</b> 움직이면 사이렌을 들고 비상을 외쳐요.</p>
+    <ol class="faces" id="faces">
+      <li data-k="boom"><b>폭등</b>+10%~</li><li data-k="cheer"><b>환호</b>+5~10%</li><li data-k="happy"><b>신남</b>+2~5%</li>
+      <li data-k="good"><b>기분 좋음</b>+0.5~2%</li><li data-k="calm"><b>평온</b>±0.5%</li><li data-k="sulky"><b>시무룩</b>−0.5~2%</li>
+      <li data-k="sad"><b>울상</b>−2~5%</li><li data-k="melt"><b>대성통곡</b>−5~10%</li><li data-k="blast"><b>폭락</b>~−10%</li>
+    </ol>
+    <div class="alert" id="alert">
+      <div class="hero-alarm"><span class="tk"><span class="say">비상 비상</span><span class="art">{{alarm}}</span></span></div>
+      <p class="siren"><b>5분 안에 3% 넘게</b> 움직이면 사이렌을 들고 비상을 외쳐요.</p>
+    </div>
+    </div></div>
   </section>
 
   <section class="band split" aria-labelledby="h-talk">
     <div>
       <h2 id="h-talk">같은 업종끼리 마주치면 수다를 떨어요</h2>
-      <p class="sub">반도체, 2차전지, 바이오, 방산까지 14개 업종을 알아요. 주말과 휴장일엔 느긋하게 걸으면서 다음 주 얘기를 해요.</p>
+      <p class="sub">반도체, 2차전지, 바이오, 방산까지 14개 업종을 알아요. SOXL과 SOXS처럼 반대로 움직이는 사이끼리는 투닥대요. 주말과 휴장일엔 느긋하게 걸으면서 다음 주 얘기를 해요.</p>
     </div>
-    <div class="scene" id="talk" aria-label="반도체 티키 둘이 마주쳐 이야기하는 장면">
+    <div class="scenes">
+    <div class="scene talk" id="talk" aria-label="반도체 티키 둘이 마주쳐 이야기하는 장면">
       <span class="tk" data-k="a"><span class="art">{{sad}}</span><span class="tag">SK하이닉스 <b class="down">−2.90%</b></span></span>
       <span class="tk" data-k="b"><span class="art">{{sulky}}</span><span class="tag">삼성전자 <b class="down">−1.06%</b></span></span>
       <i class="bar"></i>
+    </div>
+    <div class="scene talk" id="spat" aria-label="SOXL 티키와 SOXS 티키가 마주쳐 투닥대는 장면">
+      <span class="tk" data-k="a"><span class="art">{{cheer}}</span><span class="tag">SOXL <b class="up">+6.84%</b></span></span>
+      <span class="tk" data-k="b"><span class="art">{{sad}}</span><span class="tag">SOXS <b class="down">−6.41%</b></span></span>
+      <svg class="zap" viewBox="0 0 40 40" aria-hidden="true"><path d="M23 3 L12 21 H21 L16 37 L30 16 H21 L27 3 Z" fill="var(--yellow, #ffe27a)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <i class="bar"></i>
+    </div>
     </div>
   </section>
 
@@ -805,33 +868,156 @@
   const seen = new Set();
   const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))));
 
-  // mood: tap a face and it says its line
-  document.querySelectorAll(".mood").forEach((m) => m.addEventListener("click", () => bubble(m, m.dataset.line, 1800)));
-
-  // small talk: two 반도체 Tickies walk up to each other, talk, and wander off again
-  const talk = document.getElementById("talk");
-  const [ta, tb] = talk.querySelectorAll(".tk");
-  walkStep(ta, 24); walkStep(tb, 34);
-  const T = { t: 0 };
-  const LINES = [["외인이 반도체 또 던졌대", "HBM 믿는다..."], ["오늘 왜 이래", "우리 업종 다 이래..."]];
-  let li = 0;
-  const talkStep = (dt) => {
-    const w = talk.clientWidth, meet = w / 2;
-    T.t += dt;
-    const cycle = 9, c = T.t % cycle;
-    // 0–3s walk in, 3–6.5s talk, 6.5–9s walk out
-    const inP = Math.min(1, c / 3), outP = Math.max(0, (c - 6.5) / 2.5);
-    const ax = -80 + (meet - 82 - -80) * inP - (meet - 82 + 80) * outP;
-    const bx = w + 6 - (w + 6 - (meet + 8)) * inP + (w + 6 - (meet + 8)) * outP;
-    const walking = c < 3 || c > 6.5;
-    ta.dataset.walking = tb.dataset.walking = walking ? "1" : "0";
-    ta.dataset.dir = c > 6.5 ? -1 : 1; tb.dataset.dir = c > 6.5 ? 1 : -1;
-    ta.style.transform = "translateX(" + ax.toFixed(1) + "px)";
-    tb.style.transform = "translateX(" + bx.toFixed(1) + "px)";
-    if (c >= 3.2 && !T.a) { T.a = 1; bubble(ta, LINES[li][0], 1600); }
-    if (c >= 4.8 && !T.b) { T.b = 1; bubble(tb, LINES[li][1], 1600); }
-    if (c < dt) { T.a = T.b = 0; li = (li + 1) % LINES.length; }
+  /* mood: a day's price line is drawn as you scroll, and one Ticky walks along it. Its face is the
+     app's own face for that % change, so the walk goes through all nine. */
+  const chart = document.getElementById("mood-chart"), plot = chart.querySelector("svg.plot"), rider = document.getElementById("rider");
+  const rTk = rider.querySelector(".tk"), rArt = rider.querySelector(".art"), rTag = rider.querySelector(".tag");
+  const faces = [...document.querySelectorAll("#faces li")];
+  const moodArt = {};
+  document.getElementById("tpl-moods").content.querySelectorAll("[data-k]").forEach((d) => (moodArt[d.dataset.k] = d.innerHTML));
+  const BANDS = [[10, "boom", "미쳐따"], [5, "cheer", "폼 미쳤다"], [2, "happy", "가즈아"], [0.5, "good", "그린그린"], [-0.5, "calm", "노잼"],
+    [-2, "sulky", "ㄱㅊㄱㅊ"], [-5, "sad", "레드레드"], [-10, "melt", "바닥이 어디야"], [-Infinity, "blast", "환불해줘;;"]];
+  const bandOf = (v) => BANDS.find(([min]) => v >= min);
+  // the day, % change at even steps from the open to the close: up to 폭등, down to 폭락, and back
+  const DAY = [0, 0.8, 2.6, 4.1, 6.9, 11.4, 12.6, 8.2, 3.4, 1.1, 0.2, -1.2, -3.1, -6.5, -9, -11.8, -10.4, -6.1, -2.6, -0.9, 0.9, 1.6];
+  const MAXV = 14, TOP = 120, BOTTOM = 16, SIDE = 56;  // room above the highest point for the Ticky and its bubble
+  let W = 0, H = 0, lut = [], seenRect = null;
+  const yOf = (v) => TOP + ((MAXV - v) / (2 * MAXV)) * (H - TOP - BOTTOM);
+  const drawChart = () => {
+    W = chart.clientWidth; H = chart.clientHeight;
+    // a smooth line through the day's points (Catmull-Rom on the values; x is evenly spaced)
+    lut = [];
+    const n = DAY.length - 1, SUB = 24;
+    for (let i = 0; i < n; i++) {
+      const p0 = DAY[Math.max(0, i - 1)], p1 = DAY[i], p2 = DAY[i + 1], p3 = DAY[Math.min(n, i + 2)];
+      for (let s = 0; s < SUB; s++) {
+        const t = s / SUB, t2 = t * t, t3 = t2 * t;
+        const v = 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (3 * p1 - p0 - 3 * p2 + p3) * t3);
+        lut.push({ x: SIDE + ((i + t) / n) * (W - 2 * SIDE), v });
+      }
+    }
+    lut.push({ x: W - SIDE, v: DAY[n] });
+    lut.forEach((p) => (p.y = yOf(p.v)));
+    const line = lut.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1)).join("");
+    const y0 = yOf(0), area = line + `L${W - SIDE} ${y0}L${SIDE} ${y0}Z`;
+    const mark = (v, label) => `<line class="${v ? "grid" : "zero"}" x1="0" x2="${W}" y1="${yOf(v)}" y2="${yOf(v)}"/><text class="ax" x="0" y="${yOf(v) - 6}">${label}</text>`;
+    plot.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    plot.innerHTML = `<defs><clipPath id="mc-up"><rect width="${W}" height="${y0}"/></clipPath>` +
+      `<clipPath id="mc-down"><rect y="${y0}" width="${W}" height="${H - y0}"/></clipPath>` +
+      `<clipPath id="mc-seen"><rect x="-10" y="-200" width="0" height="${H + 400}"/></clipPath></defs>` +
+      mark(10, "+10%") + mark(-10, "−10%") + mark(0, "0%") +
+      `<g clip-path="url(#mc-seen)"><path class="gain" clip-path="url(#mc-up)" d="${area}"/><path class="loss" clip-path="url(#mc-down)" d="${area}"/><path class="price" d="${line}"/></g>`;
+    seenRect = plot.querySelector("#mc-seen rect");
   };
+  // how far along the day: how much of .mood-run has been scrolled while the chart is pinned
+  const run = document.getElementById("mood-run"), pin = run.firstElementChild;
+  const target = () => {
+    const r = run.getBoundingClientRect(), pinTop = parseFloat(getComputedStyle(pin).top) || 0;
+    return Math.min(1, Math.max(0, (pinTop - r.top) / (r.height - pin.offsetHeight)));
+  };
+  const DAY_END = 0.6;  // past this much of the scroll the day is over and the 비상 scene plays
+  const alert = document.getElementById("alert"), alertTk = alert.querySelector(".tk");
+  let alarmOn = false;
+  const placeAlert = (raw) => {
+    const s = Math.min(1, Math.max(0, (raw - DAY_END) / (1 - DAY_END)));
+    const g = Math.min(1, s / 0.35), c = Math.min(1, Math.max(0, (s - 0.25) / 0.3));
+    alert.style.setProperty("--g", (1 - (1 - g) ** 3).toFixed(3));
+    alert.style.setProperty("--c", c.toFixed(3));
+    alert.classList.toggle("on", s > 0);
+    rider.style.opacity = (1 - g).toFixed(3);
+    if (s > 0.15 && !alarmOn) { alarmOn = true; const b = alertTk.querySelector(".say"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+    if (s === 0) alarmOn = false;
+  };
+  let q = Math.min(1, target() / 0.6), mood = "", rDir = 1, still = 0;
+  walkStep(rider, 60);
+  const placeRider = () => {
+    const f = q * (lut.length - 1), i = Math.min(lut.length - 2, Math.floor(f)), t = f - i;
+    const a = lut[i], b = lut[i + 1];
+    const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, v = a.v + (b.v - a.v) * t;
+    const tilt = Math.max(-16, Math.min(16, (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI));
+    rider.style.transform = `translate(${x}px, ${y}px)`;
+    rArt.style.rotate = tilt.toFixed(1) + "deg";
+    if (seenRect) seenRect.setAttribute("width", x + 10);
+    const [, k, line] = bandOf(v);
+    if (k !== mood) {
+      mood = k;
+      rArt.innerHTML = moodArt[k];
+      faces.forEach((li) => li.classList.toggle("on", li.dataset.k === k));
+      if (q > 0.01) bubble(rTk, line, 1500);
+    }
+    const tone = v >= 0.5 ? "up" : v <= -0.5 ? "down" : "";
+    rTag.innerHTML = `내 종목 <b class="${tone}">${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}%</b>`;
+  };
+  const chartStep = (dt) => {
+    const raw = target(), p = Math.min(1, raw / DAY_END);
+    placeAlert(raw);
+    const move = reduce ? p - q : (p - q) * Math.min(1, dt * 5);
+    q += move;
+    if (Math.abs(move) > 0.0004) { rDir = move > 0 ? 1 : -1; still = 0; } else still += dt;
+    rider.dataset.dir = rDir;
+    rider.dataset.walking = !reduce && still < 0.12 ? "1" : "0";
+    placeRider();
+  };
+  rider.addEventListener("click", () => bubble(rTk, bandOf(lut.length ? lut[Math.round(q * (lut.length - 1))].v : 0)[2], 1500));
+  drawChart(); placeRider();
+  addEventListener("resize", () => { drawChart(); placeRider(); });
+  io.observe(chart);
+
+  // the end: plays its entrance once it scrolls into view
+  const end = document.querySelector(".end");
+  end.classList.add("wait");
+  new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { end.classList.replace("wait", "in"); ob.disconnect(); } }, { threshold: 0.35 }).observe(end);
+
+  // small talk: in each scene two Tickies walk up to each other as you scroll past, talk, and wander off again.
+  // The second pair (SOXL, SOXS) move opposite ways, so they bicker.
+  const IN = [0.08, 0.32], TALK = [0.34, 0.72], OUT = [0.74, 0.92];  // walk in, talk, walk off
+  const span = (p, [lo, hi]) => Math.min(1, Math.max(0, (p - lo) / (hi - lo)));
+  const talkScene = (scene, lines, spat) => {
+    const [ta, tb] = scene.querySelectorAll(".tk"), zap = scene.querySelector(".zap");
+    walkStep(ta, 40); walkStep(tb, 46);
+    const LINES = lines.map((t, i) => [i % 2 ? tb : ta, t]);  // they take turns, the left one first
+    // how far the scene has come up the screen: 0 as it enters at the bottom, 1 as it leaves at the top
+    const target = () => {
+      const r = scene.getBoundingClientRect();
+      return Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+    };
+    let tq = target(), tDir = 1, tStill = 0, said = -1, met = false;
+    const say = (i) => {
+      if (i === said) return;
+      said = i;
+      for (const tk of [ta, tb]) { const old = tk.querySelector(":scope > .say"); if (old) old.hidden = true; }
+      if (i >= 0) bubble(LINES[i][0], LINES[i][1], 1e9);
+    };
+    const place = () => {
+      const w = scene.clientWidth, meet = w / 2;
+      const inP = span(tq, IN), outP = span(tq, OUT);
+      // where they stop: side by side in the middle, name tags not touching (a little apart when they bicker)
+      const gap = spat ? 22 : 8;
+      const aStop = meet - ta.offsetWidth - gap, bStop = meet + gap, aOff = -ta.offsetWidth - 10, bOff = w + 10;
+      ta.style.transform = "translateX(" + (aOff + (aStop - aOff) * inP - (aStop - aOff) * outP).toFixed(1) + "px)";
+      tb.style.transform = "translateX(" + (bOff - (bOff - bStop) * inP + (bOff - bStop) * outP).toFixed(1) + "px)";
+      // facing: toward each other on the way in and while talking, away on the way off; scrolling back turns them round
+      const together = tq >= TALK[0] && tq <= TALK[1];
+      const face = together ? 1 : (tq > TALK[1] ? -1 : 1) * tDir;
+      ta.dataset.dir = face; tb.dataset.dir = -face;
+      if (together && !met) { for (const tk of [ta, tb]) { tk.classList.remove("greet"); void tk.offsetWidth; tk.classList.add("greet"); } }
+      met = together;
+      if (spat) { zap.style.left = ((aStop + ta.offsetWidth / 2 + bStop + tb.offsetWidth / 2) / 2).toFixed(1) + "px"; zap.classList.toggle("on", together); for (const tk of [ta, tb]) tk.classList.toggle("spat", together && !reduce); }
+      say(together ? Math.min(LINES.length - 1, Math.floor(span(tq, TALK) * LINES.length)) : -1);
+    };
+    return (dt) => {
+      const p = target();
+      const move = reduce ? p - tq : (p - tq) * Math.min(1, dt * 5);
+      tq += move;
+      if (Math.abs(move) > 0.0003) { tDir = move > 0 ? 1 : -1; tStill = 0; } else tStill += dt;
+      const moving = (tq > IN[0] && tq < IN[1]) || (tq > OUT[0] && tq < OUT[1]);
+      ta.dataset.walking = tb.dataset.walking = !reduce && moving && tStill < 0.12 ? "1" : "0";
+      place();
+    };
+  };
+  const talk = document.getElementById("talk"), spat = document.getElementById("spat");
+  const talkStep = talkScene(talk, ["외인이 반도체 또 던졌대", "HBM 믿는다...", "오늘 왜 이래", "우리 업종 다 이래..."]);
+  const spatStep = talkScene(spat, ["오늘은 내 날이야 ㅋ", "흥, 내일 두고 봐", "역시 내가 맞았지", "아직 장 안 끝났어"], true);
 
   // 출근 · 퇴근: Tickies wander; going home, they vanish one by one and only the prices stay
   const mode = document.getElementById("mode");
@@ -870,15 +1056,17 @@
 
   // still frames for reduced motion
   if (reduce) {
-    talkStep(4); bubble(ta, LINES[0][0], 1e9);
+    talkStep(0); spatStep(0); addEventListener("scroll", () => { talkStep(0); spatStep(0); }, { passive: true });
     modeStep(0);
     return;
   }
-  io.observe(talk); io.observe(mode);
+  io.observe(talk); io.observe(spat); io.observe(mode);
   let last = performance.now();
   const loop = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen.has(chart)) chartStep(dt);
     if (seen.has(talk)) talkStep(dt);
+    if (seen.has(spat)) spatStep(dt);
     if (seen.has(mode)) modeStep(dt);
     requestAnimationFrame(loop);
   };

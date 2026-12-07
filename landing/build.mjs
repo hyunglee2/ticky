@@ -24,6 +24,8 @@ const art = {
   boom: draw("boom", "up"), cheer: draw("cheer", "up"), happy: draw("happy", "up"), good: draw("good", "up"),
   calm: draw("calm", "flat"), sulky: draw("sulky", "down"), sad: draw("sad", "down"), melt: draw("melt", "down"),
   blast: draw("blast", "down"),
+  // 비상: siren on the head, megaphone in hand
+  alarm: draw("alarm", "up", "사이렌을 들고 비상을 외치는 티키"),
   // claw prize and the runner's crash
   gift: draw("cheer", "up", "", undefined, { body: "gift" }),
   dizzy: draw("sad", "down", "", "dizzy"),

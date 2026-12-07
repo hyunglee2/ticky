@@ -9,7 +9,7 @@
 import { useEffect, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { MoodKey } from "./ticky/moods";
-import { sectorOf, type Sector } from "./ticky/sectors";
+import { areRivals, sectorOf, type Sector } from "./ticky/sectors";
 import { inTauri } from "./clickThrough";
 import { claw, CLAW, chuteEdge, chuteX, PRIZE_STAY, type ClawResult } from "./claw";
 
@@ -64,7 +64,7 @@ export type TickyEvent =
   | { kind: "shy" }
   | { kind: "fun" }
   | { kind: "poke" }
-  | { kind: "meet"; other: MoodKey; turn: 0 | 1; roll: number; sector?: Sector } // turn: who speaks first; roll: shared, so a set dialogue lines up
+  | { kind: "meet"; other: MoodKey; turn: 0 | 1; roll: number; sector?: Sector; rival?: boolean } // turn: who speaks first; roll: shared, so a set dialogue lines up; rival: built to move opposite ways
   | { kind: "won" }                    // 인형뽑기: dropped in the 출구 (and wearing the 선물 상자 옷 for a while)
   | { kind: "dodge" }                  // 인형뽑기: the claw closed on it and missed
   | { kind: "leave"; talk: boolean }   // 퇴근: bows goodbye before walking off
@@ -564,8 +564,9 @@ export function useRoaming(moods: Record<string, MoodKey>) {
             const roll = Math.random();
             const sa = sectorOf(a.symbol);
             const sector = sa && sa === sectorOf(b.symbol) ? sa : undefined; // same industry: they talk shop
-            tell(a.el, { kind: "meet", other: moodsRef.current[b.symbol] ?? "calm", turn: 0, roll, sector });
-            setTimeout(() => tell(b.el, { kind: "meet", other: moodsRef.current[a.symbol] ?? "calm", turn: 1, roll, sector }), 900);
+            const rival = areRivals(a.symbol, b.symbol); // SOXL and SOXS: they bicker
+            tell(a.el, { kind: "meet", other: moodsRef.current[b.symbol] ?? "calm", turn: 0, roll, sector, rival });
+            setTimeout(() => tell(b.el, { kind: "meet", other: moodsRef.current[a.symbol] ?? "calm", turn: 1, roll, sector, rival }), 900);
             continue;
           }
           if (Math.random() < PASS_CHANCE) {

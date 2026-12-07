@@ -263,6 +263,22 @@ export const REACT_LINES = {
         ["{s} 요즘 어때?", "그냥저냥"],
       ],
     },
+    // opposite twins (SOXL and SOXS): they bicker. upFirst/downFirst: named after the one who speaks first
+    rival: {
+      upFirst: [
+        ["오늘은 내 날이야 ㅋ", "흥, 내일 두고 봐"],
+        ["역시 내가 맞았지", "아직 장 안 끝났어"],
+        ["너 또 빠졌네?", "너만 아니었어도..."],
+      ],
+      downFirst: [
+        ["너 오르니까 배 아프다", "원래 우린 반대잖아 ㅋ"],
+        ["저리 가, 보기 싫어", "오늘은 내가 이겼다"],
+      ],
+      flat: [
+        ["또 너냐", "흥"],
+        ["우린 안 맞아", "그건 인정"],
+      ],
+    },
     upDown:   ["괜찮아?", "힘내", "토닥토닥"],
     downUp:   ["부럽다...", "좋겠다", "나도 데려가"],
     downDown: ["우리 왜 이래", "같이 버티자", "너도냐..."],

@@ -55,6 +55,23 @@ const BY_SYMBOL = new Map<string, Sector>(
   (Object.entries(LIST) as [Sector, string[]][]).flatMap(([sector, symbols]) => symbols.map((s) => [s, sector] as const)),
 );
 
+// stocks built to move opposite ways (a leveraged ETF and its inverse twin): when they meet they bicker
+const OPPOSITE: [string[], string[]][] = [
+  [["SOXL", "SOXX", "SMH"], ["SOXS"]],
+  [["TQQQ", "QQQ"], ["SQQQ"]],
+  [["UPRO", "SPXL", "SPY", "VOO"], ["SPXU", "SPXS", "SH"]],
+  [["TNA", "IWM"], ["TZA"]],
+  [["LABU"], ["LABD"]],
+  [["TSLL", "TSLA"], ["TSLQ"]],
+  [["122630", "069500"], ["114800", "252670"]], // KODEX 레버리지 KODEX 200 · KODEX 인버스 KODEX 200선물인버스2X
+];
+
+/** true when one of the two is built to go the opposite way of the other (SOXL and SOXS) */
+export function areRivals(a: string, b: string): boolean {
+  const x = a.split(".")[0].toUpperCase(), y = b.split(".")[0].toUpperCase();
+  return OPPOSITE.some(([long, short]) => (long.includes(x) && short.includes(y)) || (long.includes(y) && short.includes(x)));
+}
+
 /** the stock's industry, or undefined when it isn't on the list ("005930.KS" and "nvda" work too) */
 export function sectorOf(symbol: string): Sector | undefined {
   return BY_SYMBOL.get(symbol.split(".")[0].toUpperCase());

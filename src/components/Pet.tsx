@@ -92,6 +92,14 @@ function reaction(e: TickyEvent, mood: MoodKey, tone: Tone, angry: boolean): { t
     case "meet": {
       if (mood === "sleep" || mood === "offline") return { text: null };
       const theirs = moodTone(e.other, 0);
+      if (e.rival) {
+        // opposite twins (SOXL and SOXS): always a squabble; the one going up gloats, the other sulks
+        const B = R.meet.rival;
+        const first = e.turn === 0 ? tone : theirs;
+        const pool = tone === "flat" || theirs === "flat" ? B.flat : first === "up" ? B.upFirst : B.downFirst;
+        const talk = pool[Math.floor(e.roll * pool.length)];
+        return { text: talk[e.turn], face: tone === "up" ? "happy" : tone === "down" ? "angry" : "sulk" };
+      }
       if (e.sector && e.roll < SECTOR_TALK_CHANCE) {
         // same industry: both pick the same exchange from the shared roll; turn says which line is mine
         const S = R.meet.sector, x = SECTOR_EXTRA[e.sector];
