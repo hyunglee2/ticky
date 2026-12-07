@@ -143,8 +143,8 @@ const FONT = `"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-
       ? `<g transform="translate(${x} ${y})"><rect x="4" y="4" width="9.5" height="9.5" rx="2" fill="#3182f6"/><rect x="14.5" y="4" width="9.5" height="9.5" rx="2" fill="#3182f6"/><rect x="4" y="14.5" width="9.5" height="9.5" rx="2" fill="#3182f6"/><rect x="14.5" y="14.5" width="9.5" height="9.5" rx="2" fill="#3182f6"/></g>`
       : `<rect x="${x}" y="${y}" width="28" height="28" rx="7" fill="#e4e7ee"/>`;
   }).join("");
-  const icon = readFileSync(join(here, "../src-tauri/icons/64x64.png")).toString("base64");
-  const tray = `<image href="data:image/png;base64,${icon}" x="${W - 136}" y="${H - BAR / 2 - 12}" width="24" height="24"/>` +
+  const icon = readFileSync(join(here, "../design/ticky-logo.svg")).toString("base64");
+  const tray = `<image href="data:image/svg+xml;base64,${icon}" x="${W - 136}" y="${H - BAR / 2 - 12}" width="24" height="24"/>` +
     `<text x="${W - 18}" y="${H - BAR / 2 - 2}" text-anchor="end" class="clock">오후 2:47</text>` +
     `<text x="${W - 18}" y="${H - BAR / 2 + 13}" text-anchor="end" class="clock">2026-12-02</text>`;
 

@@ -21,8 +21,8 @@ const SPEED: Record<MoodKey, number> = {
   alarm: 95, // scurries around sounding the alarm
 };
 
-const NIGHT_PACE = 0.5;
-const CLAW_PACE = 0.6;     // 인형뽑기: walking pace during the game    // a US Ticky resting in Korean daytime strolls at this share of its pace
+const NIGHT_PACE = 0.5;    // a US Ticky resting in Korean daytime strolls at this share of its pace
+const CLAW_PACE = 0.6;     // 인형뽑기: walking pace during the game
 const EDGE = 16;          // keep clear of the screen edges (room for the hover card too)
 const UNITS_TO_PX = 88 / 120; // the Ticky's SVG is 120 units wide, drawn 88px wide at normal size
 const TOOLBAR_GAP = 12;   // and of the toolbar in the bottom-right corner
