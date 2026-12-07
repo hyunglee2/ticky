@@ -27,6 +27,8 @@
 - [주요 기능](#주요-기능)
 - [티키와 놀기](#티키와-놀기)
 - [개발](#개발)
+- [크레딧](#크레딧)
+- [라이선스](#라이선스)
 - [안내](#안내)
 
 ## 설치
@@ -104,6 +106,23 @@ src-tauri/      Rust 백엔드 (시세 요청, 종목 검색, 전체 화면 감�
 landing/        랜딩페이지 소스
 docs/           README 이미지
 ```
+
+## 크레딧
+
+티키 캐릭터와 코스튬은 이 프로젝트의 오리지널 그림으로, 코드([src/ticky/art.ts](src/ticky/art.ts))로 그립니다.
+
+사용한 폰트는 모두 [SIL Open Font License 1.1](https://openfontlicense.org)로 배포됩니다.
+
+- [Fredoka](https://fonts.google.com/specimen/Fredoka): 로고, 게임 화면 글자
+- [Gaegu](https://fonts.google.com/specimen/Gaegu): 말풍선 손글씨
+- [Pretendard](https://github.com/orioncactus/pretendard): 앱 본문
+- [IBM Plex Sans KR](https://fonts.google.com/specimen/IBM+Plex+Sans+KR): 랜딩페이지 본문
+
+시세 데이터는 네이버 증권, Yahoo Finance, 한국투자증권 Open API에서 받습니다.
+
+## 라이선스
+
+[MIT License](LICENSE)
 
 ## 안내
 
