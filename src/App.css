@@ -574,7 +574,7 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
   gap: calc(3 * var(--u));
   z-index: 2;
 }
-/* meant to go unnoticed at work: no outline, faint until the mouse comes near */
+/* no outline; solid as it is, see-through only as far as the 투명도 setting says (--fade-list) */
 .ticker-row {
   display: flex;
   align-items: baseline;
@@ -583,10 +583,10 @@ g.spark { animation: spark 0.16s steps(2) infinite alternate; transform-box: fil
   font-size: calc(12 * var(--u));
   line-height: 1.3;
   white-space: nowrap;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.9);
   border-radius: calc(7 * var(--u));
   font-variant-numeric: tabular-nums;
-  opacity: 0.8;
+  opacity: 1;
   transition: opacity 0.15s, background 0.15s;
 }
 .ticker:hover .ticker-row { opacity: 1; background: rgba(255, 255, 255, 0.9); }
