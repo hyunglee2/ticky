@@ -47,8 +47,7 @@
     padding-block: 18px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
   .brand { display: flex; align-items: center; gap: 6px; font: 700 22px/1 var(--latin); }
   .brand svg { width: 24px; height: 28px; overflow: visible; }
-  .get { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font: 600 15px/1 var(--body); color: #fff; background: var(--ink); border-radius: 12px; }
-  .get small { font-weight: 400; opacity: 0.7; }
+  .get { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font: 600 15px/1 var(--body); color: #fff; background: var(--ink); border-radius: 12px; text-decoration: none; }
 
   /* the middle: the Ticky (tap it), the logo, one line, the button */
   .center { position: absolute; left: 50%; top: calc((100% - 190px) / 2); translate: -50% -50%; z-index: 2; width: min(560px, calc(100% - 32px));
@@ -63,9 +62,10 @@
   .line { margin-top: 28px; font-size: 17px; color: var(--muted); }
   .actions { margin-top: 16px; display: grid; justify-items: center; gap: 8px; }
   .big { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; font: 600 17px/1 var(--body); color: #fff; background: var(--up);
-    border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); cursor: default; }
+    border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); text-decoration: none; transition: translate 0.1s, box-shadow 0.1s; }
+  .big:hover { translate: 0 -1px; box-shadow: 0 5px 0 var(--ink); }
+  .big:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ink); }
   .big svg { width: 18px; height: 18px; }
-  .big small { font-weight: 500; font-size: 13px; padding: 2px 7px; background: rgba(255,255,255,0.25); border-radius: 6px; }
   .os { font-size: 13px; color: var(--muted); }
   .motto { margin-top: 10px; font: 700 21px/1.2 var(--hand); }
 
@@ -258,7 +258,7 @@
 <main class="desk" id="desk">
   <header class="top">
     <span class="brand">{{boom}}ticky</span>
-    <span class="get">Windows용 받기 <small>곧 공개</small></span>
+    <a class="get" href="/download">Windows용 받기</a>
   </header>
 
   <!-- the middle -->
@@ -270,7 +270,7 @@
     <h1 class="mark">ticky</h1>
     <p class="line">내 주식의 움직임을 전해 주는 데스크톱 펫</p>
     <div class="actions">
-      <span class="big" role="note"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기 <small>곧 공개</small></span>
+      <a class="big" href="/download"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기</a>
       <span class="os">Windows 10 · 11 · 무료</span>
     </div>
     <p class="motto">내 일에 집중하는 동안, 장 소식은 티키가 전해 줄게.</p>
@@ -405,7 +405,7 @@
 
   <div class="end">
     <div class="one tk" aria-hidden="true"><span class="say">존버는 승리한다</span><span class="art">{{endtk}}</span></div>
-    <span class="big" role="note"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기 <small>곧 공개</small></span>
+    <a class="big" href="/download"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기</a>
     <span class="os">Windows 10 · 11 · 무료</span>
     <p class="fine">티키의 말은 혼잣말이에요. 투자 조언이 아니에요.</p>
   </div>
