@@ -255,6 +255,8 @@
   .end .one svg { width: 96px; height: 112px; overflow: visible; display: block; }
   .end .one .say { font-size: 20px; bottom: calc(100% - 16px); }
   .end .fine { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .end .day-note { margin-top: 14px; max-width: 34em; line-height: 1.55; word-break: keep-all; }
+  .end .day-note + .fine { margin-top: 6px; }
   /* footer: the name, a few links, the license */
   .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 24px; padding: 22px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
     border-top: 1.5px solid var(--line); font-size: 14px; color: var(--muted); }
@@ -591,6 +593,7 @@
   <div class="end">
     <div class="one tk" aria-hidden="true"><span class="say">장 소식은 내가 전해 줄게</span><span class="art">{{endtk}}</span></div>
     <a class="big" href="/download"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM9.5 1H17v7.5H9.5zM1 9.5h7.5V17H1zM9.5 9.5H17V17H9.5z" fill="#fff"/></svg>Windows용 받기</a>
+    <p class="fine day-note">한국 낮 시간(오전 10시~저녁 6시)엔 미국 주식이 전날 밤 시세로 보여요.<br>이 시간에도 실시간으로 보려면 한국투자증권 앱키를 연결해야 해요.</p>
     <p class="fine">티키의 말은 혼잣말이에요. 투자 조언이 아니에요.</p>
   </div>
 
