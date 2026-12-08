@@ -3,17 +3,27 @@
 //     in overnight hours (daytime in Korea), tickers Yahoo has no overnight price for come from
 //     KIS 주간거래, if the user connected an app key
 //   - KRX codes from Naver Finance every 7 s (near real-time)
+//   - either one only every 5 minutes while its market is shut (US weekends and holidays, Korean
+//     nights and weekends); 퇴근 mode keeps the usual pace, since its list is all prices
 // Both are unofficial sources: fine for a personal prototype, to be replaced before release.
 // Outside the desktop app (browser preview) everything runs on the fake feed.
 import { invoke } from "@tauri-apps/api/core";
 import { createFakeFeed } from "./fakeFeed";
-import { isUsDayMarket } from "./hours";
+import { closedDay, isKrTradingHours, isUsDayMarket } from "./hours";
 import { isKrx, type FeedStatus, type LiveStatus, type Quote, type QuoteProvider, type Session } from "./types";
 
 const HISTORY = 160;
 // no new trade for this long, then trading again = the market (re)opened: start a new stretch
 const QUIET_GAP_MS = 5 * 60_000;
 const RECENT = 60;
+// while a source's market is shut (US weekend or holiday; Korean nights and weekends), ask this
+// seldom: prices don't move, and fewer requests keep the unofficial sources from blocking us
+const QUIET_POLL_MS = 5 * 60_000;
+
+/** Is the market behind these symbols shut, with nothing trading? */
+function shut(key: "us" | "kr", symbols: string[], now = new Date()) {
+  return key === "us" ? !!closedDay(symbols[0], now) : !isKrTradingHours(now);
+}
 
 /** What both Rust commands return per symbol. */
 interface RawQuote {
@@ -107,7 +117,13 @@ export function createHybridFeed(liveEnabled: boolean): QuoteProvider {
         const symbols = items.map((i) => i.symbol).filter(src.owns);
         if (symbols.length === 0) return undefined;
         status[src.key] = "connecting";
+        let lastAsked = 0, busy = false;
         const poll = async () => {
+          // ticks at the usual pace so a market opening is caught at once; while it's shut, only
+          // every few minutes actually asks. One request at a time.
+          if (busy || (lastAsked && shut(src.key, symbols) && Date.now() - lastAsked < QUIET_POLL_MS)) return;
+          busy = true;
+          lastAsked = Date.now();
           try {
             let batch = await invoke<RawBatch>(src.command, { [src.arg]: symbols });
             // US overnight hours: Yahoo's overnight price first (the exchanges' own session, no key
@@ -133,8 +149,10 @@ export function createHybridFeed(liveEnabled: boolean): QuoteProvider {
             if (stopped) return;
             status[src.key] = statusFor(e);
             missing[src.key] = [];
+          } finally {
+            busy = false;
           }
-          report();
+          if (!stopped) report();
         };
         poll();
         return setInterval(poll, src.intervalMs);

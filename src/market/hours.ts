@@ -24,6 +24,16 @@ export function isMarketOpen(symbol: string, now = new Date()) {
 }
 
 /**
+ * Is any Korean session trading now: NXT pre-market from 08:00, KRX 09:00–15:30, NXT after-market
+ * to 20:00 KST, weekdays. Korean holidays aren't known yet.
+ */
+export function isKrTradingHours(now = new Date()) {
+  const { weekday, minutes } = localParts(now, "Asia/Seoul");
+  if (weekday === "Sat" || weekday === "Sun") return false;
+  return minutes >= 8 * 60 && minutes < 20 * 60;
+}
+
+/**
  * The US overnight session: New York 21:00–04:00, Sunday night to Friday morning — daytime in Korea
  * (11:00–18:00, or 10:00–17:00 in US summer time). Since 2026-12-06 US stocks trade 23 hours a day;
  * the hour 20:00–21:00 between after-hours and overnight is the only break, Monday to Thursday.
