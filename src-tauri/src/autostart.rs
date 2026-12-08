@@ -3,6 +3,10 @@
 //!
 //! Only an installed (release) build registers itself; a dev build would point Windows at
 //! `target\debug`, so there the switch is shown but can't be turned on.
+//!
+//! The Microsoft Store build (feature "store") runs as an MSIX package, where a write to the Run key
+//! never reaches Windows. There the package declares a StartupTask (msix/Package.appxmanifest) and
+//! this turns that on and off; Windows uninstalls it along with the package.
 
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 const VALUE: &str = "ticky";
@@ -28,11 +32,12 @@ pub fn set_autostart(on: bool) -> Result<AutostartState, String> {
 }
 
 /// the command line Windows runs at sign-in
+#[cfg(not(feature = "store"))]
 fn command() -> Option<String> {
     std::env::current_exe().ok().map(|p| format!("\"{}\"", p.display()))
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, not(feature = "store")))]
 fn is_on() -> bool {
     use winreg::{enums::HKEY_CURRENT_USER, RegKey};
     let Ok(key) = RegKey::predef(HKEY_CURRENT_USER).open_subkey(RUN_KEY) else { return false };
@@ -43,7 +48,7 @@ fn is_on() -> bool {
     }
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, not(feature = "store")))]
 fn write(on: bool) -> Result<(), String> {
     use winreg::{enums::{HKEY_CURRENT_USER, KEY_SET_VALUE}, RegKey};
     let key = RegKey::predef(HKEY_CURRENT_USER)
@@ -68,4 +73,43 @@ fn is_on() -> bool {
 #[cfg(not(windows))]
 fn write(_on: bool) -> Result<(), String> {
     Err("Windows only".into())
+}
+
+/// the StartupTask's id, as in msix/Package.appxmanifest
+#[cfg(all(windows, feature = "store"))]
+const TASK_ID: &str = "tickyStartup";
+
+#[cfg(all(windows, feature = "store"))]
+fn startup_task() -> windows::core::Result<windows::ApplicationModel::StartupTask> {
+    windows::ApplicationModel::StartupTask::GetAsync(&windows::core::HSTRING::from(TASK_ID))?.join()
+}
+
+#[cfg(all(windows, feature = "store"))]
+fn enabled(state: windows::ApplicationModel::StartupTaskState) -> bool {
+    use windows::ApplicationModel::StartupTaskState as S;
+    state == S::Enabled || state == S::EnabledByPolicy
+}
+
+/// WinRT waits on a thread of its own, not on the window's thread the command came in on
+#[cfg(all(windows, feature = "store"))]
+fn off_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
+    std::thread::spawn(f).join().expect("startup task thread")
+}
+
+#[cfg(all(windows, feature = "store"))]
+fn is_on() -> bool {
+    off_thread(|| startup_task().and_then(|t| t.State()).map(enabled).unwrap_or(false))
+}
+
+#[cfg(all(windows, feature = "store"))]
+fn write(on: bool) -> Result<(), String> {
+    off_thread(move || {
+        let task = startup_task().map_err(|e| e.to_string())?;
+        if !on {
+            return task.Disable().map_err(|e| e.to_string());
+        }
+        // turned off by the user in Windows settings (시작 앱): only they can turn it back on there
+        let state = task.RequestEnableAsync().and_then(|op| op.join()).map_err(|e| e.to_string())?;
+        if enabled(state) { Ok(()) } else { Err("Windows 설정 > 앱 > 시작 프로그램에서 ticky를 켜 주세요".into()) }
+    })
 }

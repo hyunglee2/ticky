@@ -25,6 +25,11 @@ reqwest = { version = "0.13.5", default-features = false, features = ["json", "r
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
 
+[features]
+# Microsoft Store (MSIX) build: no self-updates (the Store updates it), and start-with-Windows
+# goes through the package's StartupTask instead of the Run key. Build: npm run store
+store = ["dep:windows"]
+
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]
@@ -37,3 +42,4 @@ strip = true
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_Security_Credentials", "Win32_Graphics_Gdi", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse"] }
 winreg = "0.56.0"
+windows = { version = "0.62", features = ["ApplicationModel", "Foundation"], optional = true }

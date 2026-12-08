@@ -697,6 +697,8 @@ pub fn run() {
             dock_to_bottom(app.handle(), None)?;
             start_click_through(app.handle().clone());
             fullscreen::start(app.handle().clone());
+            // the Store build is updated by the Store
+            #[cfg(not(feature = "store"))]
             updater::start(app.handle().clone());
             Ok(())
         })
