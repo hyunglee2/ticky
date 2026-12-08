@@ -228,8 +228,8 @@ export function Settings({ bridge, onClose }: { bridge?: Bridge; onClose?: () =>
             </div>
             {inTauri() ? (
               <div className="set-sec">
-                <Source name="한국 · 네이버" desc="국내 종목 · 연결 필요 없음 · 정규장과 시간외" every="7초" status={snap.status.kr} />
-                <Source name="미국 · Yahoo" desc="미국 종목 · 연결 필요 없음 · 하루 23시간 (장전·정규장·장후·야간)" every="15초" status={snap.status.us} />
+                <Source name="한국 · 네이버" desc="국내 종목 · 연결 필요 없음 · 정규장과 시간외 · 안 될 땐 Yahoo" every="7초" status={snap.status.kr} />
+                <Source name="미국 · 네이버" desc="미국 종목 · 연결 필요 없음 · 하루 23시간 (장전·정규장·장후·야간) · 안 될 땐 Yahoo" every="15초" status={snap.status.us} />
                 <KisBox status={snap.status.day} desc="미국 종목 · 야간 시세가 없는 종목 · 한국 시간 오전 11시~저녁 6시 (주간거래) · 내 앱키 필요" />
                 <p className="set-hint">
                   미국 시간은 겨울 기준이고, 서머타임(3월~11월 초)엔 한 시간씩 빨라져요.

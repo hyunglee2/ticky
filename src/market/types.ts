@@ -15,6 +15,7 @@ export interface Quote {
   updatedAt: number;   // ms epoch, when we received it
   quotedAt?: number;   // ms epoch, when the exchange printed this price (live only)
   source: "fake" | "live";
+  provider?: Provider; // live only: which service the price came from
   session?: Session;   // live only: which part of the trading day the price is from
   name?: string;       // official name from the data source, when it gives one
 }
@@ -24,6 +25,8 @@ export interface Quote {
  * day = US 주간거래 in the same hours, from KIS, where Yahoo has no overnight price
  */
 export type Session = "overnight" | "pre" | "regular" | "post" | "day" | "closed";
+
+export type Provider = "naver" | "yahoo" | "kis";
 
 /** State of each live connection, for the settings panel and the 연결 끊김 state. */
 export type LiveStatus = "off" | "connecting" | "ok" | "rate-limit" | "error";

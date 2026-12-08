@@ -636,6 +636,7 @@ pub fn run() {
         .manage(fullscreen::FullscreenHide::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(kis::KisState::default())
+        .manage(naver::UsCodes::default())
         .manage(updater::UpdateState::default())
         .invoke_handler(tauri::generate_handler![
             set_hit_regions,
@@ -668,6 +669,7 @@ pub fn run() {
             kis::kis_connect,
             kis::kis_disconnect,
             naver::fetch_naver_quotes,
+            naver::fetch_naver_us_quotes,
             search::search_stocks,
             updater::update_version,
             updater::install_update

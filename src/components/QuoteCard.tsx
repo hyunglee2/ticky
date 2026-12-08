@@ -14,7 +14,7 @@ const SESSION_NAME: Record<Session, string> = {
 function sourceText(q: Quote): [string, string] {
   if (q.source === "fake") return ["가짜 시세", ""];
   const krx = isKrx(q.symbol);
-  const from = krx ? "네이버" : q.session === "day" ? "한국투자증권" : "Yahoo";
+  const from = q.provider === "kis" ? "한국투자증권" : q.provider === "yahoo" ? "Yahoo" : "네이버";
   const head = `${from} · ${q.session ? SESSION_NAME[q.session] : ""}`;
   if (q.quotedAt && Date.now() - q.quotedAt > STALE_MS) {
     const d = new Date(q.quotedAt);

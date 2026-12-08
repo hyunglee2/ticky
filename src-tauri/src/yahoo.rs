@@ -125,18 +125,28 @@ fn to_quote(symbol: String, r: ChartResult) -> LiveQuote {
     LiveQuote { symbol, price, prev_close, time, session }
 }
 
+/// Class shares are BRK.B elsewhere but BRK-B on Yahoo; Korean codes keep their .KS / .KQ (the
+/// backup for Naver's Korean quotes asks for 005930.KS and the like).
+fn yahoo_symbol(symbol: &str) -> String {
+    if symbol.ends_with(".KS") || symbol.ends_with(".KQ") {
+        symbol.to_string()
+    } else {
+        symbol.replace('.', "-")
+    }
+}
+
 /// Errors come back as short codes the UI maps to messages: `rate-limit` or `network: …`.
 #[tauri::command]
 pub async fn fetch_yahoo_quotes(symbols: Vec<String>) -> Result<QuoteBatch, String> {
     let client = reqwest::Client::builder()
         .user_agent(USER_AGENT)
+        .timeout(std::time::Duration::from_secs(10))
         .build()
         .map_err(|e| format!("network: {e}"))?;
     let mut batch = QuoteBatch { quotes: Vec::new(), missing: Vec::new() };
     for symbol in symbols {
         let res = client
-            // class shares are BRK.B elsewhere but BRK-B on Yahoo
-            .get(format!("{CHART_URL}/{}", symbol.replace('.', "-")))
+            .get(format!("{CHART_URL}/{}", yahoo_symbol(&symbol)))
             .query(&[("interval", "1m"), ("range", "1d"), ("includePrePost", "true")])
             .send()
             .await

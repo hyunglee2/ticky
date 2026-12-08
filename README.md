@@ -87,7 +87,7 @@
 
 ## 개발
 
-[Tauri 2](https://tauri.app)(Rust)와 React 19, TypeScript, Vite로 만들었습니다. 시세는 네이버 증권(국내), Yahoo Finance(미국), 한국투자증권 Open API(미국 주간거래)에서 가져옵니다.
+[Tauri 2](https://tauri.app)(Rust)와 React 19, TypeScript, Vite로 만들었습니다. 시세는 네이버 증권(국내·미국), Yahoo Finance(네이버가 안 될 때와 지수), 한국투자증권 Open API(미국 주간거래)에서 가져옵니다.
 
 필요 환경: Node.js, Rust, [Tauri 사전 요구 사항](https://tauri.app/start/prerequisites/)
 
