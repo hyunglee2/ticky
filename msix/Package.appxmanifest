@@ -11,7 +11,7 @@
   <Identity Name="{{name}}" Publisher="{{publisher}}" Version="{{version}}" ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>ticky</DisplayName>
+    <DisplayName>{{displayName}}</DisplayName>
     <PublisherDisplayName>{{publisherDisplayName}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>

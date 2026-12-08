@@ -22,7 +22,7 @@ const { version } = JSON.parse(readFileSync(join(root, "src-tauri/tauri.conf.jso
 const msixVersion = version.split(/[.+-]/).slice(0, 3).map(Number).join(".") + ".0";
 
 const identity = test
-  ? { name: "ticky.test", publisher: "CN=ticky-test", publisherDisplayName: "ticky (test)" }
+  ? { displayName: "ticky (test)", name: "ticky.test", publisher: "CN=ticky-test", publisherDisplayName: "ticky (test)" }
   : JSON.parse(readFileSync(join(root, "msix/identity.json"), "utf8").replace(/^﻿/, ""));
 if (!test && Object.values(identity).some((v) => v.includes("파트너 센터")))
   throw new Error("msix/identity.json에 파트너 센터의 패키지 ID 값을 넣어 주세요 (설치 확인만 하려면 npm run store -- --test)");

@@ -1,5 +1,6 @@
 {
-  "name": "파트너 센터의 Package/Identity/Name",
-  "publisher": "파트너 센터의 Package/Identity/Publisher (CN=...)",
-  "publisherDisplayName": "파트너 센터의 Package/Properties/PublisherDisplayName"
+  "displayName": "ticky - 주식 데스크톱 펫",
+  "name": "coreluma.ticky-",
+  "publisher": "CN=ECE34D2B-4C98-4AD2-AFF3-F814A94F15CD",
+  "publisherDisplayName": "coreluma"
 }
