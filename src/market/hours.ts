@@ -24,23 +24,25 @@ export function isMarketOpen(symbol: string, now = new Date()) {
 }
 
 /**
- * US 주간거래 (day market): New York 20:00–04:00, Sunday night to Friday morning — daytime in Korea.
- * Yahoo has nothing in these hours; with a KIS app key the feed switches to KIS.
+ * The US overnight session: New York 21:00–04:00, Sunday night to Friday morning — daytime in Korea
+ * (11:00–18:00, or 10:00–17:00 in US summer time). Since 2026-12-06 US stocks trade 23 hours a day;
+ * the hour 20:00–21:00 between after-hours and overnight is the only break, Monday to Thursday.
+ * Yahoo gives the overnight price (session "overnight"); KIS 주간거래 stands in where it doesn't.
  * It belongs to the next day's trading, so there's none the night before a holiday.
  */
 export function isUsDayMarket(now = new Date()) {
   const { weekday, minutes } = localParts(now, "America/New_York");
-  const evening = minutes >= 20 * 60 && ["Sun", "Mon", "Tue", "Wed", "Thu"].includes(weekday);
+  const evening = minutes >= 21 * 60 && ["Sun", "Mon", "Tue", "Wed", "Thu"].includes(weekday);
   const early = minutes < 4 * 60 && ["Mon", "Tue", "Wed", "Thu", "Fri"].includes(weekday);
   return (evening || early) && !usHoliday(now);
 }
 
 /**
  * The US market holiday now falls in, by name (or null): the whole trading day it closes, from the
- * day market the evening before (New York 20:00, 10:00 in Korea) to the end of after-hours (20:00).
+ * overnight session the evening before (New York 21:00, 11:00 in Korea) to the end of after-hours (20:00).
  */
 export function usHoliday(now = new Date()): string | null {
-  const { date } = localParts(new Date(now.getTime() + 4 * 3600_000), "America/New_York");
+  const { date } = localParts(new Date(now.getTime() + 3 * 3600_000), "America/New_York");
   const year = Number(date.slice(0, 4));
   return nyseHolidays(year).get(date) ?? null;
 }
@@ -50,8 +52,9 @@ export const WEEKEND = "주말";
 
 /**
  * A whole day the stock's market doesn't trade, by name (null on a trading day): a US market
- * holiday, or a weekend. US days run like usHoliday (New York 20:00 the evening before to 20:00),
- * so a US weekend is Saturday 10:00 to Monday 10:00 in Korea. Korean holidays aren't known yet.
+ * holiday, or a weekend. US days run like usHoliday (New York 21:00 the evening before to 20:00),
+ * so a US weekend is Saturday 11:00 to Monday 11:00 in Korea (an hour earlier in US summer time).
+ * Korean holidays aren't known yet.
  */
 export function closedDay(symbol: string, now = new Date()): string | null {
   if (isKrx(symbol)) {
@@ -60,7 +63,7 @@ export function closedDay(symbol: string, now = new Date()): string | null {
   }
   const holiday = usHoliday(now);
   if (holiday) return holiday;
-  const { weekday } = localParts(new Date(now.getTime() + 4 * 3600_000), "America/New_York");
+  const { weekday } = localParts(new Date(now.getTime() + 3 * 3600_000), "America/New_York");
   return weekday === "Sat" || weekday === "Sun" ? WEEKEND : null;
 }
 

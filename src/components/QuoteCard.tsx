@@ -7,7 +7,7 @@ import { Sparkline } from "./Sparkline";
 const STALE_MS = 15 * 60 * 1000;
 
 const SESSION_NAME: Record<Session, string> = {
-  pre: "프리마켓", regular: "정규장", post: "애프터마켓", day: "주간거래", closed: "장 마감",
+  overnight: "야간거래", pre: "프리마켓", regular: "정규장", post: "애프터마켓", day: "주간거래", closed: "장 마감",
 };
 
 /** Two short lines: where the price is from, and how fresh it is. */
@@ -53,8 +53,8 @@ export function QuoteCard({ name, fullName, moodLabel, quote, tone, className }:
       {sourceText(quote).filter(Boolean).map((l) => (
         <div key={l} className="card-source">{l}</div>
       ))}
-      {/* US stock in Korean daytime without a KIS key: this is last night's price */}
-      {quote.source === "live" && !isKrx(quote.symbol) && quote.session !== "day" && isUsDayMarket() && (
+      {/* US stock in Korean daytime with no overnight price and no KIS key: this is last night's price */}
+      {quote.source === "live" && !isKrx(quote.symbol) && quote.session !== "day" && quote.session !== "overnight" && isUsDayMarket() && (
         <div className="card-tip">지금 주간거래 시세는 설정 → 시세 연결에서 한국투자증권을 연결하면 볼 수 있어요</div>
       )}
     </div>

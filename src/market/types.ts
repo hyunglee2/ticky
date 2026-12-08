@@ -19,8 +19,11 @@ export interface Quote {
   name?: string;       // official name from the data source, when it gives one
 }
 
-/** day = US 주간거래 (overnight in New York, daytime in Korea), from KIS */
-export type Session = "pre" | "regular" | "post" | "day" | "closed";
+/**
+ * overnight = the US overnight session (New York 21:00–04:00, daytime in Korea), from Yahoo;
+ * day = US 주간거래 in the same hours, from KIS, where Yahoo has no overnight price
+ */
+export type Session = "overnight" | "pre" | "regular" | "post" | "day" | "closed";
 
 /** State of each live connection, for the settings panel and the 연결 끊김 state. */
 export type LiveStatus = "off" | "connecting" | "ok" | "rate-limit" | "error";

@@ -212,7 +212,7 @@ export function Settings({ bridge, onClose }: { bridge?: Bridge; onClose?: () =>
             )}
             <div className="set-sec">
               <Switch on={snap.followHours} onChange={(v) => set("followHours", v)} label="장이 닫히면 재우기" />
-              <Switch on={snap.wakeExtended} onChange={(v) => set("wakeExtended", v)} disabled={!snap.followHours} label="미국 장전·장후엔 깨어 있기" sub />
+              <Switch on={snap.wakeExtended} onChange={(v) => set("wakeExtended", v)} disabled={!snap.followHours} label="미국 장전·장후·야간엔 깨어 있기" sub />
               <Switch on={snap.hideFullscreen} onChange={(v) => set("hideFullscreen", v)} label="전체 화면 앱을 쓸 땐 숨기기" />
               <Switch on={snap.preview} onChange={(v) => set("preview", v)} label="모든 상태 미리보기" />
             </div>
@@ -223,14 +223,14 @@ export function Settings({ bridge, onClose }: { bridge?: Bridge; onClose?: () =>
           <>
             <h2>시세 연결</h2>
             <div className="set-lead">
-              <p><b>국내·미국 정규장 시세</b>는 설정 없이 티키가 알려줘요. 미국은 장전·장후 시세도 알려줄 수 있어요.</p>
-              <p><b>한국 낮 시간(오전 10시~저녁 6시) 미국 시세</b>는 한국투자증권 앱키를 연결해야 받아올 수 있어요.</p>
+              <p><b>국내·미국 주식 시세</b>는 설정 없이 티키가 알려줘요. 미국은 장전·장후·야간까지 하루 23시간 알려줄 수 있어요.</p>
+              <p><b>한국투자증권 앱키</b>는 선택이에요. 한국 낮 시간(오전 11시~저녁 6시)에 야간 시세가 없는 종목을 주간거래 시세로 채워 줘요.</p>
             </div>
             {inTauri() ? (
               <div className="set-sec">
                 <Source name="한국 · 네이버" desc="국내 종목 · 연결 필요 없음 · 정규장과 시간외" every="7초" status={snap.status.kr} />
-                <Source name="미국 · Yahoo" desc="미국 종목 · 연결 필요 없음 · 한국 시간 저녁 6시~아침 10시" every="15초" status={snap.status.us} />
-                <KisBox status={snap.status.day} desc="미국 종목 · 한국 시간 오전 10시~저녁 6시 (주간거래) · 내 앱키 필요" />
+                <Source name="미국 · Yahoo" desc="미국 종목 · 연결 필요 없음 · 하루 23시간 (장전·정규장·장후·야간)" every="15초" status={snap.status.us} />
+                <KisBox status={snap.status.day} desc="미국 종목 · 야간 시세가 없는 종목 · 한국 시간 오전 11시~저녁 6시 (주간거래) · 내 앱키 필요" />
                 <p className="set-hint">
                   미국 시간은 겨울 기준이고, 서머타임(3월~11월 초)엔 한 시간씩 빨라져요.
                   앱키는 한국투자증권 계좌가 있으면 KIS Developers 홈페이지에서 무료로 발급받을 수 있어요.

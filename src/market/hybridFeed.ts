@@ -1,6 +1,7 @@
 // Live quotes, fetched by the Rust side:
-//   - US tickers from Yahoo Finance every 15 s (pre-market and after-hours included);
-//     during 주간거래 hours (daytime in Korea) from KIS instead, if the user connected an app key
+//   - US tickers from Yahoo Finance every 15 s (pre-market, after-hours and overnight included);
+//     in overnight hours (daytime in Korea), tickers Yahoo has no overnight price for come from
+//     KIS 주간거래, if the user connected an app key
 //   - KRX codes from Naver Finance every 7 s (near real-time)
 // Both are unofficial sources: fine for a personal prototype, to be replaced before release.
 // Outside the desktop app (browser preview) everything runs on the fake feed.
@@ -108,23 +109,22 @@ export function createHybridFeed(liveEnabled: boolean): QuoteProvider {
         status[src.key] = "connecting";
         const poll = async () => {
           try {
-            let batch: RawBatch | undefined;
-            // US during 주간거래 hours: KIS when connected (falls back to Yahoo's last prices on failure)
-            if (src.key === "us" && kisOn && isUsDayMarket()) {
+            let batch = await invoke<RawBatch>(src.command, { [src.arg]: symbols });
+            // US overnight hours: Yahoo's overnight price first (the exchanges' own session, no key
+            // needed); KIS 주간거래, when connected, for the tickers Yahoo has none for
+            const stale = src.key === "us" && kisOn && isUsDayMarket()
+              ? batch.quotes.filter((q) => q.session !== "overnight").map((q) => q.symbol)
+              : [];
+            if (stale.length) {
               try {
-                batch = await invoke<RawBatch>("fetch_kis_quotes", { symbols });
+                const day = await invoke<RawBatch>("fetch_kis_quotes", { symbols: stale });
                 status.day = "ok";
-                // tickers that don't trade in the day market keep Yahoo's last price
-                if (batch.missing.length) {
-                  const rest = await invoke<RawBatch>(src.command, { [src.arg]: batch.missing });
-                  batch = { quotes: [...batch.quotes, ...rest.quotes], missing: rest.missing };
-                }
+                const got = new Set(day.quotes.map((q) => q.symbol));
+                batch = { quotes: [...batch.quotes.filter((q) => !got.has(q.symbol)), ...day.quotes], missing: batch.missing };
               } catch (e) {
                 status.day = statusFor(e);
-                batch = undefined;
               }
             }
-            batch ??= await invoke<RawBatch>(src.command, { [src.arg]: symbols });
             if (stopped) return;
             batch.quotes.forEach(emit);
             status[src.key] = "ok";

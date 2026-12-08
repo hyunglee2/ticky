@@ -264,9 +264,11 @@ export default function App() {
       }
       if (!q) continue;
       const band = bandMood(q.changePct, old?.band);
-      // a US stock in Korean daytime (New York 20:00–04:00) without 주간거래 prices from KIS:
-      // the price is last night's, so nothing can suddenly move; it reports last night and rests
-      const night = q.source === "live" && !isKrx(symbol) && isUsDayMarket(new Date(now)) && q.session !== "day";
+      // a US stock in Korean daytime (New York 21:00–04:00) with neither Yahoo's overnight price nor
+      // 주간거래 prices from KIS: the price is last night's, so nothing can suddenly move; it reports
+      // last night and rests
+      const night = q.source === "live" && !isKrx(symbol) && isUsDayMarket(new Date(now))
+        && q.session !== "day" && q.session !== "overnight";
       // a day off: a US market holiday or a weekend, no trading all day
       const holiday = closedDay(symbol, new Date(now));
       // either way nothing can suddenly move: no 깜짝, 비상 or chart-flow lines
@@ -294,7 +296,7 @@ export default function App() {
         fire(move > 0 ? "jumpUp" : "jumpDown");
       }
       if (!resting && old && old.band !== band && (band === "boom" || band === "blast")) fire(band);
-      // live quotes know their session (pre-market and after-hours count as awake);
+      // live quotes know their session (pre-market, after-hours and overnight count as awake);
       // fake ones fall back to the exchange's regular hours
       const closed = q.session
         ? !!holiday || q.session === "closed" || (!wakeExtended && q.session !== "regular")
