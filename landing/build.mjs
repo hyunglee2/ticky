@@ -49,6 +49,8 @@ mkdirSync(join(here, "dist"), { recursive: true });
 writeFileSync(join(here, "dist/index.html"), html);
 // the link preview picture (og:image), the tab icon (the app's logo) and the files in public/ (icons, robots.txt, sitemap.xml)
 copyFileSync(join(here, "og.png"), join(here, "dist/og.png"));
+// the privacy policy (/privacy), a plain page of its own
+copyFileSync(join(here, "privacy.html"), join(here, "dist/privacy.html"));
 copyFileSync(join(here, "../design/ticky-logo.svg"), join(here, "dist/favicon.svg"));
 for (const f of readdirSync(join(here, "public"))) copyFileSync(join(here, "public", f), join(here, "dist", f));
 console.log("landing/dist/index.html", html.length);

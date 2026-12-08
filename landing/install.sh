@@ -9,7 +9,7 @@ DOWNLOAD=https://github.com/hyunglee2/ticky/releases/latest/download/ticky-setup
 
 install -m 644 "$HERE/index.html" "$ROOT/index.html"
 # the preview picture, tab icons and files for search engines, whichever were uploaded
-for f in og.png favicon.svg favicon.ico apple-touch-icon.png robots.txt sitemap.xml; do
+for f in privacy.html og.png favicon.svg favicon.ico apple-touch-icon.png robots.txt sitemap.xml; do
   if [ -f "$HERE/$f" ]; then install -m 644 "$HERE/$f" "$ROOT/$f"; fi
 done
 
@@ -24,6 +24,11 @@ fi
 if ! grep -q 'location = /download' "$SITE"; then
   # /download hands out the latest installer
   sed -i '0,/    location \/ {/s##    location = /download {\n        return 302 '"$DOWNLOAD"';\n    }\n\n    location / {#' "$SITE"
+fi
+
+if ! grep -q 'try_files $uri $uri.html' "$SITE"; then
+  # /privacy opens privacy.html, without the .html
+  sed -i 's#try_files $uri $uri/ /index.html;#try_files $uri $uri.html $uri/ /index.html;#' "$SITE"
 fi
 
 if cmp -s "$SITE" "$BACKUP"; then rm "$BACKUP"; fi
