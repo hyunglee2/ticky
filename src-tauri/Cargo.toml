@@ -1,6 +1,6 @@
 [package]
 name = "ticky"
-version = "0.1.0"
+version = "0.1.1"
 description = "ticky: stock moves as tiny desktop companions"
 authors = []
 edition = "2024"
